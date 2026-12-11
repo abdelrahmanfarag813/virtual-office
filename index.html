@@ -1,0 +1,2846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#171b29">
+<title>مكتبي | المكتب الافتراضي</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
+:root {
+--bg:#171b29;
+--panel:#202638;
+--panel2:#293247;
+--gold:#e6b86b;
+--text:#f4f1eb;
+--muted:#9ca8bc;
+--green:#69d6a1;
+--border:rgba(255,255,255,.09);
+}
+* {box-sizing:border-box}
+body {
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:'Cairo',sans-serif;
+overflow:hidden;
+-webkit-tap-highlight-color:transparent;
+}
+button {font-family:inherit;cursor:pointer}
+.app {
+width:100%;
+height:100dvh;
+display:flex;
+flex-direction:column;
+}
+header {
+min-height:76px;
+padding:12px 20px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+background:rgba(23,27,41,.97);
+border-bottom:1px solid var(--border);
+z-index:5;
+}
+.brand {
+display:flex;
+align-items:center;
+gap:12px;
+}
+.brand-icon {
+width:43px;height:43px;
+border-radius:14px;
+background:linear-gradient(145deg,#f1cc85,#a97939);
+display:grid;place-items:center;
+color:#30251b;
+font-size:24px;
+}
+.brand h1 {
+margin:0;
+font-size:19px;
+font-weight:800;
+}
+.brand small {
+display:block;
+color:var(--muted);
+font-size:11px;
+}
+.header-actions {
+display:flex;
+gap:9px;
+align-items:center;
+}
+.all-tasks {
+border:0;
+border-radius:13px;
+background:var(--gold);
+color:#352817;
+padding:12px 21px;
+font-size:14px;
+font-weight:800;
+box-shadow:0 5px 20px #e6b86b25;
+}
+.all-tasks:active {transform:scale(.97)}
+.online {
+color:var(--green);
+font-size:12px;
+display:flex;
+gap:6px;
+align-items:center;
+}
+.dot {
+width:8px;height:8px;
+border-radius:50%;
+background:var(--green);
+box-shadow:0 0 10px var(--green);
+}
+.main {
+position:relative;
+flex:1;
+min-height:0;
+overflow:hidden;
+}
+#scene {
+width:100%;
+height:100%;
+display:block;
+touch-action:none;
+outline:none;
+}
+.hint {
+position:absolute;
+bottom:18px;
+left:50%;
+transform:translateX(-50%);
+background:#171b29d9;
+border:1px solid var(--border);
+border-radius:30px;
+padding:9px 17px;
+color:#c6cddd;
+font-size:11px;
+pointer-events:none;
+white-space:nowrap;
+backdrop-filter:blur(10px);
+}
+.hud {
+position:absolute;
+top:15px;
+right:15px;
+display:flex;
+gap:8px;
+pointer-events:none;
+}
+.hud-item {
+background:#171b29dc;
+padding:9px 13px;
+border:1px solid var(--border);
+border-radius:12px;
+font-size:11px;
+color:#d6dbea;
+backdrop-filter:blur(8px);
+}
+.hud-item b {color:var(--gold)}
+.side-panel {
+position:absolute;
+z-index:10;
+top:0;
+bottom:0;
+right:0;
+width:min(390px,92%);
+background:var(--panel);
+border-left:1px solid var(--border);
+box-shadow:-15px 0 50px #0005;
+padding:24px;
+overflow-y:auto;
+transform:translateX(110%);
+transition:transform .3s ease;
+}
+.side-panel.open {transform:translateX(0)}
+.panel-top {
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+.panel-top h2 {
+font-size:18px;
+margin:0;
+}
+.close {
+border:1px solid var(--border);
+background:var(--panel2);
+color:white;
+width:37px;height:37px;
+border-radius:11px;
+font-size:20px;
+}
+.person-profile {
+background:linear-gradient(140deg,#35415a,#252d40);
+padding:19px;
+border-radius:17px;
+margin-bottom:23px;
+border:1px solid var(--border);
+}
+.avatar {
+width:55px;height:55px;
+border-radius:16px;
+background:#e6b86b;
+display:grid;place-items:center;
+font-size:27px;
+margin-bottom:12px;
+color:#30251b;
+}
+.person-profile h3 {margin:0;font-size:20px}
+.person-profile p {margin:4px 0 0;color:var(--muted);font-size:13px}
+.section-heading {
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:13px;
+font-size:14px;
+font-weight:800;
+}
+.counter {
+background:#3a455b;
+color:var(--gold);
+padding:3px 10px;
+border-radius:20px;
+font-size:12px;
+}
+.task {
+background:#293247;
+border:1px solid var(--border);
+border-radius:13px;
+padding:14px;
+margin-bottom:11px;
+}
+.task-title {
+font-size:14px;
+font-weight:700;
+margin-bottom:8px;
+}
+.task-note {
+color:var(--muted);
+font-size:12px;
+line-height:1.8;
+margin-top:9px;
+}
+.status {
+display:inline-flex;
+align-items:center;
+gap:5px;
+font-size:11px;
+border-radius:20px;
+padding:4px 9px;
+}
+.status.done {background:#245442;color:#81e3b3}
+.status.progress {background:#554522;color:#f3cf7e}
+.status.pending {background:#45465b;color:#c6c6ed}
+footer {
+min-height:48px;
+padding:9px 17px;
+background:#171b29;
+border-top:1px solid var(--border);
+display:flex;
+justify-content:space-between;
+align-items:center;
+color:var(--muted);
+font-size:11px;
+}
+.footer-brand {color:var(--gold);font-weight:700}
+.overlay {
+position:absolute;
+inset:0;
+background:#090d19a8;
+z-index:15;
+display:none;
+align-items:center;
+justify-content:center;
+padding:15px;
+backdrop-filter:blur(5px);
+}
+.overlay.open {display:flex}
+.modal {
+width:min(680px,100%);
+max-height:85%;
+overflow-y:auto;
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:20px;
+padding:22px;
+box-shadow:0 20px 80px #0007;
+}
+.modal-header {
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin-bottom:20px;
+}
+.modal-header h2 {margin:0;font-size:20px}
+.summary-grid {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:9px;
+margin-bottom:22px;
+}
+.summary {
+background:var(--panel2);
+padding:12px;
+border-radius:12px;
+text-align:center;
+}
+.summary strong {
+display:block;
+font-size:22px;
+color:var(--gold);
+}
+.summary span {font-size:11px;color:var(--muted)}
+.filter {
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+margin-bottom:17px;
+}
+.filter button {
+border:1px solid var(--border);
+background:var(--panel2);
+color:var(--muted);
+padding:7px 13px;
+border-radius:20px;
+font-size:12px;
+}
+.filter button.active {
+background:var(--gold);
+color:#30251b;
+border-color:var(--gold);
+font-weight:800;
+}
+.all-task-item {
+background:var(--panel2);
+border:1px solid var(--border);
+border-radius:12px;
+padding:12px;
+margin-bottom:9px;
+}
+.all-task-item .who {
+color:var(--gold);
+font-size:11px;
+margin-bottom:4px;
+}
+.all-task-item strong {font-size:13px}
+.loading {
+position:absolute;
+inset:0;
+display:grid;
+place-items:center;
+background:var(--bg);
+z-index:30;
+text-align:center;
+color:var(--gold);
+}
+.loading.hidden {display:none}
+.hire-btn {
+border:1px solid var(--gold);
+border-radius:13px;
+background:transparent;
+color:var(--gold);
+padding:11px 15px;
+font-size:13px;
+font-weight:800;
+}
+.hire-btn:active {transform:scale(.97)}
+.hud-item.clickable {pointer-events:auto;cursor:pointer;font-family:inherit;color:#d6dbea}
+.primary-btn {
+border:0;border-radius:13px;background:var(--gold);color:#352817;
+padding:13px 18px;font-size:14px;font-weight:800;width:100%;
+}
+.mini {
+border:1px solid var(--border);background:var(--panel2);color:var(--text);
+padding:10px 14px;border-radius:11px;font-size:12px;font-weight:700;
+}
+.danger {
+border:1px solid #7c3346;background:#4a2130;color:#ffb3c4;
+padding:12px 16px;border-radius:12px;font-size:13px;font-weight:800;width:100%;margin-top:26px;
+}
+.btn-row {display:flex;gap:9px;flex-wrap:wrap}
+.field {display:block;font-size:12px;color:var(--muted);margin-bottom:13px}
+.field input,.field select,.field textarea {
+width:100%;margin-top:6px;background:var(--panel2);border:1px solid var(--border);
+border-radius:11px;padding:11px 12px;color:var(--text);font-family:inherit;font-size:14px;
+}
+.field textarea {resize:vertical}
+.task-dept {color:#8fd3b3;font-size:11px;margin-top:8px}
+.dept-chip {
+display:inline-block;margin-top:10px;background:#3a455b;color:var(--gold);
+border-radius:20px;padding:4px 11px;font-size:11px;
+}
+.dept-row {display:flex;gap:8px;margin-bottom:8px}
+.dept-row select {
+flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:11px;
+padding:10px 12px;color:var(--text);font-family:inherit;font-size:13px;
+}
+.team-row {
+display:flex;align-items:center;gap:11px;background:var(--panel2);
+border:1px solid var(--border);border-radius:12px;padding:11px 13px;margin-bottom:8px;
+cursor:pointer;width:100%;text-align:right;font-family:inherit;color:var(--text);
+}
+.team-row .emo {width:36px;height:36px;border-radius:10px;background:#3a455b;display:grid;place-items:center;font-size:18px}
+.team-row .who {flex:1}
+.team-row b {font-size:13px;display:block}
+.team-row small {color:var(--muted);font-size:11px}
+.team-row .go {color:var(--gold);font-size:12px}
+.note {color:var(--muted);font-size:11.5px;line-height:1.9;margin:12px 0 0}
+.modal.small {max-width:420px}
+.toast {
+position:absolute;left:50%;bottom:78px;transform:translate(-50%,18px);
+background:#0f1729f2;border:1px solid var(--gold);color:var(--text);
+padding:11px 17px;border-radius:14px;font-size:12.5px;opacity:0;
+transition:.25s;pointer-events:none;z-index:40;max-width:88%;text-align:center;
+}
+.toast.show {opacity:1;transform:translate(-50%,0)}
+.status-btn {
+font-family:inherit;
+border:0;
+cursor:pointer;
+}
+.task.editable {border-color:rgba(233,196,106,.3)}
+.task-actions {display:flex;gap:8px;margin-top:10px}
+.task-actions .mini {flex:1;padding:9px 6px;font-size:11.5px}
+.lock-note {
+background:rgba(233,196,106,.12);
+border:1px solid rgba(233,196,106,.38);
+color:#f0dfae;
+font-size:12px;
+line-height:1.85;
+padding:11px 13px;
+border-radius:12px;
+margin:0 0 18px;
+}
+.status-pick {display:flex;gap:8px;margin-bottom:14px}
+.status-pick button {
+flex:1;
+padding:11px 4px;
+border-radius:11px;
+border:1px solid rgba(255,255,255,.12);
+background:#2b3345;
+color:#d6dbea;
+font-family:inherit;
+font-size:11.5px;
+cursor:pointer;
+}
+.light-dot {font-size:13px;margin-left:4px}
+.badge {
+display:none;
+background:#e2574c;
+color:#fff;
+border-radius:20px;
+font-size:10px;
+padding:1px 6px;
+margin-right:4px;
+font-weight:700;
+}
+.alert-row {
+background:#293247;
+border:1px solid var(--border);
+border-radius:13px;
+padding:12px;
+margin-bottom:10px;
+}
+.alert-row.red {border-color:rgba(226,87,76,.55)}
+.alert-row .ah {font-size:12.5px;font-weight:700;margin-bottom:5px}
+.alert-row .am {font-size:11px;color:var(--muted);line-height:1.8}
+.alert-row .aa {display:flex;gap:8px;margin-top:10px}
+.alert-row .aa .mini {flex:1;padding:9px 6px;font-size:11.5px}
+.unread-dot {width:7px;height:7px;border-radius:50%;background:#e2574c;display:inline-block;margin-left:6px}
+.goal-wrap {margin:8px 0 4px}
+.goal-bar {height:9px;border-radius:6px;background:#3a455b;overflow:hidden}
+.goal-fill {height:100%;background:linear-gradient(90deg,#e6b86b,#69d6a1);border-radius:6px}
+.goal-meta {display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:5px}
+.doc-link {display:block;color:#8fd3b3;font-size:12px;text-decoration:none;padding:6px 0}
+.hist-row {font-size:11.5px;color:#cfd6e4;line-height:1.9}
+.hist-row b {color:var(--gold);font-weight:700}
+.sugg {background:#293247;border:1px solid rgba(233,196,106,.3);border-radius:12px;padding:12px;margin-bottom:10px}
+.sugg .st {font-size:13px;font-weight:700;margin-bottom:5px}
+.sugg .sw {font-size:11.5px;color:var(--muted);line-height:1.8}
+.dept-card {
+background:#293247;
+border:1px solid var(--border);
+border-radius:13px;
+padding:13px;
+margin-bottom:11px;
+}
+.dept-card .dm {color:var(--gold);font-size:12px;margin-bottom:6px}
+.dept-card .dt {font-size:13px;font-weight:700;margin-bottom:6px}
+.person-actions {display:flex;gap:8px;margin-bottom:16px}
+.person-actions .mini {flex:1;padding:11px 6px;font-size:12px}
+.ver-stamp {font-size:10px;color:#8f9bb0;letter-spacing:.2px}
+.reload-chip {
+background:rgba(233,196,106,.14);
+border:1px solid rgba(233,196,106,.4);
+color:#f0dfae;
+font-family:inherit;
+font-size:10.5px;
+padding:6px 10px;
+border-radius:20px;
+cursor:pointer;
+}
+.status-pick button.on {
+background:rgba(233,196,106,.22);
+border-color:#e9c46a;
+color:#fff;
+font-weight:700;
+}
+#saveChip {color:var(--green)}
+#saveChip.warn {color:#f3cf7e}
+@media(max-width:600px) {
+header {min-height:68px;padding:9px 12px}
+.brand h1 {font-size:16px}
+.brand small {font-size:10px}
+.brand-icon {width:38px;height:38px}
+.all-tasks {padding:10px 13px;font-size:12px}
+.hire-btn {padding:10px 11px;font-size:12px}
+.online {display:none}
+.hud {max-width:calc(100% - 20px)}
+.online {font-size:10px}
+.hud {top:10px;right:10px}
+.hud-item {padding:7px 10px;font-size:10px}
+.hint {bottom:12px;font-size:10px}
+footer {font-size:10px}
+.modal {padding:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+<div class="brand">
+<div class="brand-icon">⌂</div>
+<div>
+<h1>مكتبي الافتراضي</h1>
+<small>نسخة تجريبية · البيانات المعروضة وهمية</small>
+</div>
+</div>
+<div class="header-actions">
+<div class="online"><span class="dot"></span> المكتب نشط</div>
+<button class="hire-btn" id="openHire">＋ تعيين</button>
+<button class="all-tasks" id="openAll">☷ المهام</button>
+<button class="all-tasks" id="openDepts">🏢 الإدارات</button>
+<button class="all-tasks" id="openAlerts">🔔<span class="badge" id="alertBadge">0</span></button>
+</div>
+</header>
+<main class="main">
+<canvas id="scene"></canvas>
+<div class="hud">
+<button class="hud-item clickable" id="openTeam">👥 فريقك: <b id="teamCount">12</b> أشخاص</button>
+<button class="hud-item clickable" id="toggleNames">🏷 الأسماء</button>
+<button class="hud-item clickable" id="resetView" title="إعادة ضبط زاوية عرض المكتب">🏢 المكتب: <b>الرئيسي</b> ↺</button>
+</div>
+<div class="hint">👆 اضغط على أي موظف لعرض مهامه · اسحب لتحريك المكتب</div>
+<aside class="side-panel" id="sidePanel">
+<div class="panel-top">
+<h2>ملف الموظف</h2>
+<button class="close" id="closeSide">×</button>
+</div>
+<div id="personContent"></div>
+</aside>
+<div class="overlay" id="allOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>📋 جميع مهام المكتب</h2>
+<button class="close" id="closeAll">×</button>
+</div>
+<button class="primary-btn" id="newTaskFromAll" style="margin-bottom:14px">＋ مهمة جديدة</button>
+<div class="summary-grid" id="summary"></div>
+<div class="filter" id="filters">
+<button class="active" data-filter="all">الكل</button>
+<button data-filter="progress">قيد التنفيذ</button>
+<button data-filter="pending">لم تبدأ</button>
+<button data-filter="done">مكتملة</button>
+</div>
+<div id="allTasksList"></div>
+</div>
+</div>
+<div class="overlay" id="teamOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>👥 فريقك</h2>
+<button class="close" id="closeTeam">×</button>
+</div>
+<button class="primary-btn" id="hireFromList">＋ تعيين موظف جديد</button>
+<div id="teamList" style="margin-top:16px"></div>
+<div class="section-heading" style="margin-top:22px"><span>نسخة احتياطية</span></div>
+<div class="btn-row">
+<button class="mini" id="exportBtn">⬇ تصدير JSON</button>
+<button class="mini" id="importBtn">⬆ استيراد JSON</button>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+</div>
+<p class="note" id="storageNote">تُحفظ التغييرات على هذا الجهاز فقط (في متصفح الهاتف). إذا حذفت بيانات المتصفح أو فتحت المكتب من جهاز آخر فلن تجدها. صدّر ملف JSON للاحتفاظ بنسخة، واستورده على أي جهاز.</p>
+</div>
+</div>
+<div class="overlay" id="hireOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>＋ تعيين موظف</h2>
+<button class="close" id="closeHire">×</button>
+</div>
+<form id="hireForm">
+<label class="field">الاسم
+<input id="hireName" type="text" maxlength="40" placeholder="مثال: كريم" required>
+</label>
+<label class="field">المسمى الوظيفي
+<input id="hireRole" type="text" maxlength="60" placeholder="مثال: مسؤول مبيعات" required>
+</label>
+<label class="field">الإدارة
+<select id="hireDept"></select>
+</label>
+<label class="field">أول مهام (اختياري) — كل مهمة في سطر، وتقدر تكتب ملاحظة بعد علامة |
+<textarea id="hireTasks" rows="3" placeholder="متابعة العملاء | التواصل مع 5 عملاء جدد"></textarea>
+</label>
+<button class="primary-btn" type="submit">تعيين الموظف</button>
+</form>
+</div>
+</div>
+<div class="overlay" id="confirmOverlay">
+<div class="modal small">
+<div class="modal-header">
+<h2 id="confirmTitle">تأكيد</h2>
+<button class="close" id="closeConfirm">×</button>
+</div>
+<p class="note" id="confirmText"></p>
+<div class="btn-row" style="margin-top:18px">
+<button class="mini" id="confirmCancel">إلغاء</button>
+<button class="danger" id="confirmYes" style="width:auto;margin:0">تأكيد</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="alertsOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>🔔 التنبيهات</h2>
+<button class="close" id="closeAlerts">×</button>
+</div>
+<div class="btn-row" style="margin-bottom:14px">
+<button class="mini" id="markAllRead">تحديد الكل كمقروء</button>
+<button class="mini" id="askNotify">تشغيل إشعارات المتصفح</button>
+</div>
+<div id="alertsList"></div>
+<p class="note">التنبيهات مبنية على بيانات المكتب الفعلية: مهمة متأخرة، مهمة مستحقة اليوم، قرار ينتظر المالك، هدف شهري متأخر، إدارة بلا عمل جارٍ، أو موظف بلا مهام. إشعار المتصفح يعمل فقط أثناء فتح الصفحة؛ لا توجد إشعارات والتطبيق مغلق.</p>
+</div>
+</div>
+<div class="overlay" id="deptsOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2>🏢 الإدارات</h2>
+<button class="close" id="closeDepts">×</button>
+</div>
+<div id="deptsList"></div>
+<p class="note">اختر إدارة لعرض مديرها وفريقها وجميع مهامها.</p>
+</div>
+</div>
+<div class="overlay" id="deptOverlay">
+<div class="modal">
+<div class="modal-header">
+<h2 id="deptTitle">إدارة</h2>
+<button class="close" id="closeDept">×</button>
+</div>
+<div id="deptContent"></div>
+</div>
+</div>
+<div class="overlay" id="replaceOverlay">
+<div class="modal small">
+<div class="modal-header">
+<h2>من يتولى الإدارة بعده؟</h2>
+<button class="close" id="closeReplace">×</button>
+</div>
+<p class="note" id="replaceText"></p>
+<label class="field">المدير الجديد
+<select id="replaceSelect"></select>
+</label>
+<button class="primary-btn" id="replaceConfirm">الاستغناء وتعيين المدير الجديد</button>
+</div>
+</div>
+<div class="overlay" id="personEditOverlay">
+<div class="modal small">
+<div class="modal-header">
+<h2 id="personEditTitle">✏️ تعديل بيانات الموظف</h2>
+<button class="close" id="closePersonEdit">×</button>
+</div>
+<label class="field">الاسم
+<input id="peName" type="text" maxlength="40">
+</label>
+<label class="field">المسمى الوظيفي / دوره
+<input id="peRole" type="text" maxlength="60">
+</label>
+<div id="peDeptWrap">
+<label class="field">الإدارة
+<select id="peDept"></select>
+</label>
+</div>
+<p class="lock-note" id="peLockNote" style="display:none"></p>
+<label class="field">مسؤولياته / ملاحظات
+<textarea id="peNotes" rows="2" maxlength="300" placeholder="مثال: متابعة العملاء الجدد وأي حاجة تخص البيع"></textarea>
+</label>
+<button class="primary-btn" id="peSave">حفظ البيانات</button>
+</div>
+</div>
+<div class="overlay" id="taskOverlay">
+<div class="modal small">
+<div class="modal-header">
+<h2 id="taskModalTitle">＋ مهمة جديدة</h2>
+<button class="close" id="closeTask">×</button>
+</div>
+<label class="field">عنوان المهمة
+<input id="taskTitle" type="text" maxlength="120" placeholder="مثال: مراجعة حسابات الشهر">
+</label>
+<label class="field">ملاحظة (اختياري)
+<textarea id="taskNote" rows="2" maxlength="300" placeholder="تفاصيل أو ميعاد"></textarea>
+</label>
+<div class="section-heading"><span>الحالة</span></div>
+<div class="status-pick" id="taskStatus">
+<button type="button" data-status="pending">○ لم تبدأ</button>
+<button type="button" data-status="progress">◷ قيد التنفيذ</button>
+<button type="button" data-status="done">✓ مكتملة</button>
+</div>
+<label class="field">تاريخ الاستحقاق (اختياري)
+<input id="taskDue" type="date">
+</label>
+<label class="field">المسؤول عن المهمة
+<select id="taskOwner"></select>
+</label>
+<div class="btn-row">
+<button class="primary-btn" id="taskSave" style="flex:1;margin:0">حفظ المهمة</button>
+<button class="danger" id="taskDelete" style="width:auto;margin:0">حذف</button>
+</div>
+</div>
+</div>
+<div class="overlay" id="decisionOverlay">
+<div class="modal small">
+<div class="modal-header">
+<h2>قرار ينتظرك</h2>
+<button class="close" id="closeDecision">×</button>
+</div>
+<div class="dm" id="decisionDept"></div>
+<div id="decisionTitle" style="font-weight:700;margin:8px 0 6px"></div>
+<div class="task-note" id="decisionNote"></div>
+<div class="task-note" id="decisionSince" style="margin-top:6px"></div>
+<div class="btn-row" id="decisionActions" style="margin-top:14px">
+<button class="primary-btn" style="flex:1;margin:0" data-answer="موافق">موافق</button>
+<button style="width:auto;margin:0" data-answer="أرفض">أرفض</button>
+<button style="width:auto;margin:0" data-answer="مؤجل">أجّل</button>
+</div>
+<div class="task-note" id="decisionStatus" style="margin-top:8px"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading">
+<div>
+<div style="font-size:42px;margin-bottom:10px">🏢</div>
+<strong>جاري تجهيز مكتبك...</strong>
+<p style="font-size:12px;color:#9ca8bc">إنشاء مساحة العمل ثلاثية الأبعاد</p>
+</div>
+</div>
+</main>
+<footer>
+<span id="saveChip">✓ محفوظ على هذا الجهاز</span>
+<div style="display:flex;align-items:center;gap:8px">
+<button class="reload-chip" id="reloadApp">🔄 تحديث</button>
+<span class="ver-stamp" id="verStamp">الإصدار 1.15 · 10 ديسمبر 2026</span>
+</div>
+<span class="footer-brand">WORKSPACE 3D</span>
+</footer>
+</div>
+<script type="importmap">
+{
+"imports": {
+"three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+"three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const SEED_TABLE = [
+{dept:'الإدارة', people:[
+{name:'أنا', role:'المالك', emoji:'🧑🏻‍💼', tasks:['اعتماد أعمال اليوم الثلاثة | من ورقة الصبح فقط']}
+]},
+{dept:'كل الإدارات', people:[
+{name:'مساعد ذكي', role:'السكرتير والمساعد الشخصي', emoji:'🤖', tasks:['توجيه الوارد إلى الإدارات المختصة | كل وارد يُسند إلى إدارة محددة في اليوم نفسه','إعداد ملف قرارات اليوم | قائمة واحدة بكل ما ينتظر قرار المالك','تقرير الأعمال المتوقفة | ما توقف وسببه والجهة المسؤولة عنه']}
+]},
+{dept:'فريق مساعد', people:[
+{name:'مدرب الفريق', role:'يتعلم من كتاب كل يوم ويطبق درساً منه، ويقيس أداء كل موظف شهرياً ويطوّره', tasks:['كتاب اليوم | كبسولة من الكتاب وتطبيق درس واحد في العمل نفسه اليوم','تقييم شهري لكل موظف | درجة من عشرة وسطر ملاحظة','خطة تطوير للموظف الأقل تقييماً | إجراء واحد قابل للتنفيذ هذا الشهر']}
+]},
+{dept:'التعلم والتطوير', people:[
+{name:'مسؤول التعلم والتطوير', role:'يبحث عن كورسات وشهادات مجانية ويقيّمها ويضع خطة تعلم شهرية', manager:true, tasks:['خطة تعلم مجانية: كورسات وشهادات | بحث وتقييم وخطة شهرية معتمدة']}
+]},
+{dept:'وظائف', people:[
+{name:'مدير التوظيف', oldName:'مدير الوظائف', role:'يراجع الوظائف ويقرر التقديم عليها ويتابع الردود', manager:true, tasks:['مراجعة الوظائف المرشحة هذا الأسبوع | قرار تقديم أو استبعاد مع السبب','متابعة الردود على الطلبات المقدمة | تحديث حالة كل طلب']},
+{name:'باحث الوظائف', oldName:'يفلتر الوظائف غير المناسبة', role:'بحث يومي في الشركات ولينكدإن ووظف، وتسجيل كل وظيفة برابطها', tasks:['تسجيل عشر وظائف جديدة بالروابط | الشركات، لينكدإن، وظف']},
+{name:'مسؤول التقديم', oldName:'يجهّز التقديم وأسئلة المقابلة', role:'يعدّ السيرة الذاتية لكل وظيفة وإجابات المقابلة', tasks:['إعداد سيرة ذاتية مخصصة لكل وظيفة مختارة | نسخة لكل وظيفة قبل موعد الإغلاق','إعداد إجابات المقابلة المتوقعة | عشرة أسئلة لكل وظيفة']}
+]},
+{dept:'تطوير', people:[
+{name:'مدير التطوير', role:'المواصفات وتقسيم العمل والمراجعة قبل النشر', manager:true, tasks:['تحديد مواصفات الإصدار القادم من المكتب | وثيقة مواصفات قبل بدء التنفيذ','مراجعة العمل قبل النشر | لا نشر قبل اختبار الهاتف']},
+{name:'مبرمج', oldName:'يكتب الكود ويختبره', role:'يكتب الكود ويختبره على الهاتف ويصلح العيوب', tasks:['اختبار نسخة المكتب على متصفح الهاتف | إصلاح العيوب المسجلة قبل النشر','تنفيذ التعديلات المعتمدة في المواصفات | تسليم نسخة قابلة للاختبار']}
+]},
+{dept:'محتوى', people:[
+{name:'مدير المحتوى', role:'يختار موضوع كل حلقة ويراجع النص', manager:true, tasks:['اختيار موضوع الحلقة القادمة | اعتماد الموضوع قبل الكتابة','مراجعة نص الحلقة قبل التسجيل | تصحيح لغوي ومحتوى']},
+{name:'كاتب الحلقات', oldName:'يكتب الحلقة', role:'يكتب نص الحلقة بلغة مناسبة للأطفال', tasks:['كتابة نص الحلقة القادمة | نص كامل جاهز للمراجعة']},
+{name:'رسام الحلقات', oldName:'الرسومات والصور', role:'يرسم المشاهد ويعدّ الغلاف', tasks:['إعداد رسومات مشاهد الحلقة | حسب النص المعتمد','إعداد غلاف الحلقة | صورة نهائية جاهزة للنشر']}
+]},
+{dept:'مبيعات', people:[
+{name:'مدير المبيعات', role:'يختار المنتجات ويحدد السعر ويتابع الربح', manager:true, tasks:['اختيار منتجات الأسبوع من تاجر | تحديد سعر البيع وهامش الربح لكل منتج','متابعة الربح الأسبوعي | مقارنة المبيعات بالتكلفة']},
+{name:'كاتب البوستات', oldName:'يكتب البوستات', role:'يكتب منشور كل منتج للصفحة ونسخة للمجموعات', tasks:['كتابة منشور لكل منتج | نسخة للصفحة ونسخة للمجموعات']},
+{name:'مسؤول الردود', oldName:'يرد على التعليقات والرسائل', role:'يرد على استفسارات العملاء ويحيل الحالات الخاصة إلى المالك', tasks:['الرد على استفسارات العملاء | إغلاق كل استفسار أو إحالته إلى المالك']}
+]},
+{dept:'جودة', people:[
+{name:'مدير الجودة', role:'يكتب إجراءات الجودة الخاصة بالمكتب ويطبقها على كل الإدارات ويراجع التزامها', manager:true, tasks:['كتابة إجراءات الجودة الخاصة بالمكتب | إجراء معتمد لكل إدارة','مراجعة التزام الإدارات بالإجراءات | تقرير أسبوعي بالملاحظات','خدمة ISO 9001 للشركات | عمل خارجي منفصل عن مراجعة الإدارات']},
+{name:'مراجع شغل الإدارات', oldName:'كاتب الوثائق', role:'يراجع عمل كل إدارة ويرفع أي تقصير إلى السكرتير', tasks:['مراجعة عمل كل إدارة أسبوعياً | قائمة بالملاحظات','رفع أي تقصير إلى السكرتير | تقرير أسبوعي']}
+]},
+{dept:'استثمار', people:[
+{name:'مدير الاستثمار', role:'يعدّ خطة اليوم قبل 9:45 ويحدد وقف الخسارة', manager:true, tasks:['إعداد خطة التداول اليومية قبل 9:45 | نقاط الدخول والخروج ووقف الخسارة']},
+{name:'مسجل الأرقام', oldName:'يسجل الأرقام ونتيجة كل يوم', role:'يسجل نتيجة كل جلسة ويحدّث ملف الأرقام', tasks:['تسجيل نتيجة كل جلسة | أرقام وملاحظة','تحديث ملف الأرقام | نسخة محدثة أسبوعياً']}
+]},
+{dept:'الصحة', people:[
+{name:'مدير الصحة', role:'النوم والحركة والغذاء والمياه', manager:true, tasks:['النوم قبل منتصف الليل سبع ساعات | تسجيل ساعات النوم','المشي نصف ساعة ثلاثة أيام أسبوعياً | تسجيل الأيام','شرب لترين ماء يومياً | متابعة يومية']}
+]},
+{dept:'البيت', people:[
+{name:'مدير البيت', role:'الفواتير والصيانة ومشتريات المنزل', manager:true, tasks:['مراجعة فواتير الشهر | الكهرباء والمياه والإنترنت','متابعة أعمال الصيانة المطلوبة | تحديد الأولوية والتكلفة','إعداد قائمة مشتريات المنزل | قائمة أسبوعية']}
+]},
+{dept:'العلاقات', people:[
+{name:'مدير العلاقات', role:'المتابعة الشخصية والمناسبات والعائلة والمكالمات الواجبة', manager:true, tasks:['التواصل مع قريب | مكالمة دورية وتسجيل آخر تواصل','متابعة مناسبات الشهر | قائمة المناسبات والمواعيد','إتمام المكالمات الواجبة المتأخرة | هذا الأسبوع']}
+]},
+{dept:'الفلوس الشخصية', people:[
+{name:'مدير الفلوس', oldName:'مدير الفلوس الشخصية', role:'الميزانية والداخل والخارج ومراجعة نهاية الشهر', manager:true, tasks:['إعداد ميزانية الشهر | الداخل والخارج','تسجيل الداخل والخارج أسبوعياً | تحديث الملف','مراجعة المصاريف في نهاية الشهر | تقرير بالفروق']}
+]}
+];
+function buildSeedPeople(){
+const out=[];
+SEED_TABLE.forEach(group=>{
+(group.people||[]).forEach(pp=>{
+out.push({
+name:pp.name,
+oldName:pp.oldName||'',
+role:pp.role,
+dept:group.dept,
+manager:!!pp.manager,
+emoji:pp.emoji||'👨🏻‍💼',
+tasks:(pp.tasks||[]).map(line=>{
+const parts=String(line).split('|');
+return {title:parts[0].trim(),status:'pending',note:(parts[1]||'').trim()};
+})
+});
+});
+});
+return out;
+}
+const DEFAULT_PEOPLE = buildSeedPeople();
+const DEPARTMENTS=['وظائف','تطوير','محتوى','مبيعات','جودة','الصحة','البيت','العلاقات','الفلوس الشخصية','استثمار','التعلم والتطوير','الإدارة'];
+const MAX_DESKS=26;
+const CORE_DEPT='فريق مساعد';
+const DEPT_LABELS={'محتوى':'المحتوى (جدو ميمو)','مبيعات':'المبيعات (حاجتك عندنا)','جودة':'الجودة','استثمار':'الاستثمار (ثندر)'};
+function deptLabel(d){return DEPT_LABELS[d]||d;}
+const OVERSEER_DEPT='كل الإدارات';
+const STORAGE_KEY='maktabi_v1';
+const DEPT_BY_NAME={'أنا':'الإدارة','مبيعات':'مبيعات','محتوى':'محتوى','جودة':'جودة','تطوير':'تطوير','استثمار':'استثمار','وظائف':'وظائف','الصحة':'الصحة','البيت':'البيت','العلاقات':'العلاقات','الفلوس الشخصية':'الفلوس الشخصية','مساعد ذكي':'كل الإدارات'};
+const SEED_VERSION=8;
+const SEED_SLUGS=['me','sales','content','quality','dev','invest','jobs','health','home','relations','money','assistant'];
+const LEGACY_SEED_IDS={'أنا':'p1','مبيعات':'p2','محتوى':'p3','جودة':'p4','تطوير':'p5','استثمار':'p6','وظائف':'p7','مساعد ذكي':'p8'};
+const DEPT_ALIASES={'المبيعات':'مبيعات','المحتوى':'محتوى','الجودة':'جودة','التطوير':'تطوير','الاستثمار':'استثمار','التوظيف':'وظائف','الدعم الذكي':OVERSEER_DEPT,'الدعم':'وظائف'};
+function resolveDept(raw,name,seedKey){
+const v=String(raw||'').trim();
+if(DEPARTMENTS.includes(v)||v===OVERSEER_DEPT||v===CORE_DEPT)return v;
+if(DEPT_ALIASES[v])return DEPT_ALIASES[v];
+if(seedKey&&DEPT_BY_NAME[name])return DEPT_BY_NAME[name];
+return DEPARTMENTS[0];
+}
+function defaultState(){
+return normalizeState({seedVersion:SEED_VERSION,people:DEFAULT_PEOPLE.map((p,i)=>({
+id:'p'+(i+1),
+seedKey:'seed:'+(SEED_SLUGS[i]||('x'+i)),
+name:p.name,
+role:p.role,
+dept:p.dept||DEPARTMENTS[0],
+manager:!!p.manager,
+seededAs:String(p.seededAs||''),
+emoji:p.emoji||'👨🏻‍💼',
+tasks:p.tasks
+}))});
+}
+function normalizeState(input){
+const people=(Array.isArray(input&&input.people)?input.people:[]).map((p,i)=>({
+id:String(p.id||('p'+i+'_'+Math.random().toString(36).slice(2,7))),
+seedKey:p&&p.seedKey?String(p.seedKey):'',
+name:String(p.name||'بدون اسم').slice(0,40),
+role:String(p.role||'موظف').slice(0,60),
+dept:resolveDept(p.dept,p.name,p.seedKey),
+emoji:String(p.emoji||'👨🏻‍💼'),
+notes:String(p.notes||'').slice(0,300),
+manager:!!p.manager,
+tasks:Array.isArray(p.tasks)?p.tasks.filter(t=>t&&t.title).map(t=>({
+id:String(t.id||('t'+Math.random().toString(36).slice(2,9))),
+title:String(t.title).slice(0,120),
+status:['done','progress','pending'].includes(t.status)?t.status:'pending',
+dept:t.dept?String(t.dept).slice(0,40):'',
+note:String(t.note||'').slice(0,300),
+due:String(t.due||'')
+})):[]
+}));
+return {
+version:2,
+seedVersion:(input&&Number(input.seedVersion))||0,
+people:people
+};
+}
+function freshSeedPerson(d,i,st){
+const key='seed:'+(SEED_SLUGS[i]||('x'+i));
+return {
+id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+seedKey:key,
+name:d.name,
+role:d.role,
+dept:DEPT_BY_NAME[d.name]||DEPARTMENTS[0],
+emoji:d.name==='مساعد ذكي'?'🤖':'👨🏻‍💼',
+tasks:(d.tasks||[]).map(t=>({title:t.title,status:t.status||'pending',dept:'',note:t.note||''}))
+};
+}
+function mergeSeedPeople(st){
+const used=new Set();
+const out=[];
+let added=0;
+const byDept={};
+st.people.forEach(p=>{
+const d=p.dept||DEPARTMENTS[0];
+(byDept[d]=byDept[d]||[]).push(p);
+});
+const ownerSeed=DEFAULT_PEOPLE.find(p=>p.name==='أنا');
+let owner=st.people.find(p=>isOwnerLike(p));
+if(!owner&&ownerSeed){
+owner={id:'n'+Date.now().toString(36)+'o',name:ownerSeed.name,role:ownerSeed.role,dept:ownerSeed.dept,emoji:ownerSeed.emoji,tasks:[],notes:'',manager:false};
+added++;
+}
+if(owner){used.add(owner.id);out.push(owner);}
+DEFAULT_PEOPLE.forEach(seedPerson=>{
+if(seedPerson.name==='أنا')return;
+const existing=byDept[seedPerson.dept]||[];
+const freeExisting=existing.filter(p=>!used.has(p.id));
+if(seedPerson.manager){
+const currentManager=freeExisting.find(p=>p.manager);
+if(currentManager){used.add(currentManager.id);out.push(currentManager);return;}
+if(freeExisting.length){
+const first=freeExisting[0];
+first.manager=true;
+used.add(first.id);
+out.push(first);
+return;
+}
+if(out.length>=MAX_DESKS)return;
+out.push(makeSeedPerson(seedPerson));
+added++;
+return;
+}
+const already=freeExisting.find(p=>p.name===seedPerson.name||(seedPerson.oldName&&p.name===seedPerson.oldName)||p.role===seedPerson.role);
+if(already){used.add(already.id);out.push(already);return;}
+if(out.length>=MAX_DESKS)return;
+out.push(makeSeedPerson(seedPerson));
+added++;
+});
+DEFAULT_PEOPLE.forEach(seedPerson=>{
+const target=out.find(p=>
+p.dept===seedPerson.dept&&(
+p.name===seedPerson.name||
+(seedPerson.oldName&&p.name===seedPerson.oldName)||
+(p.seededAs&&(p.seededAs===seedPerson.name||(seedPerson.oldName&&p.seededAs===seedPerson.oldName)))
+)
+);
+if(!target)return;
+const untouched=!target.seededAs||target.seededAs===target.name||target.seededAs===(seedPerson.oldName||'');
+if(!untouched)return;
+if(target.name!==seedPerson.name&&(target.name===seedPerson.name||target.name===(seedPerson.oldName||''))){
+target.name=seedPerson.name;
+}
+if(!target.notes)target.role=seedPerson.role;
+const untouchedTasks=target.tasks.every(t=>t.status==='pending')&&!target.notes;
+if(untouchedTasks&&(seedPerson.tasks||[]).length){
+target.tasks=(seedPerson.tasks||[]).map(t=>({
+id:'t'+Math.random().toString(36).slice(2,9),
+title:t.title,status:'pending',dept:'',note:t.note||''
+}));
+}
+target.seededAs=seedPerson.name;
+});
+st.people.forEach(p=>{if(!used.has(p.id))out.push(p);});
+return {people:out,added:added};
+}
+function isOwnerLike(p){
+return !!p&&(p.seedKey==='seed:me'||p.name==='أنا'||/صاحب الشغل/.test(p.role||''));
+}
+function makeSeedPerson(seedPerson){
+return {
+id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+name:seedPerson.name,
+role:seedPerson.role,
+dept:seedPerson.dept,
+emoji:seedPerson.emoji||'👨🏻‍💼',
+manager:!!seedPerson.manager,
+seededAs:seedPerson.name,
+notes:'',
+tasks:(seedPerson.tasks||[]).map(t=>({id:'t'+Math.random().toString(36).slice(2,9),title:t.title,status:'pending',dept:'',note:t.note||''}))
+};
+}
+function deptManager(dept){
+return state.people.find(p=>p.dept===dept&&p.manager)||state.people.find(p=>p.dept===dept)||null;
+}
+function deptPeople(dept){
+return state.people.filter(p=>p.dept===dept);
+}
+function loadState(){
+try{
+const raw=localStorage.getItem(STORAGE_KEY);
+if(raw){
+const parsed=JSON.parse(raw);
+if(parsed&&Array.isArray(parsed.people)&&parsed.people.length){
+const st=normalizeState(parsed);
+if(st.seedVersion<SEED_VERSION){
+const merged=mergeSeedPeople(st);
+st.people=merged.people;
+st.seedVersion=SEED_VERSION;
+st.version=2;
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(st));}catch(e){}
+window.__seedAdded=merged.added;
+}
+return st;
+}
+}
+}catch(e){}
+return defaultState();
+}
+let state=loadState();
+function saveState(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+markSaved(true);
+}catch(e){
+markSaved(false);
+}
+}
+function esc(value){
+return String(value==null?'':value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+const statusNames = {
+done:'مكتملة',
+progress:'قيد التنفيذ',
+pending:'لم تبدأ'
+};
+const statusIcons = {
+done:'✓',
+progress:'◷',
+pending:'○'
+};
+function allTasks() {
+return state.people.flatMap(p=>p.tasks.map(t=>({...t,person:p.name,role:p.role,dept:p.dept})));
+}
+function counts() {
+const tasks=allTasks();
+return {
+total:tasks.length,
+done:tasks.filter(t=>t.status==='done').length,
+progress:tasks.filter(t=>t.status==='progress').length,
+pending:tasks.filter(t=>t.status==='pending').length
+};
+}
+const panel=document.getElementById('sidePanel');
+const personContent=document.getElementById('personContent');
+let currentPersonId=null;
+function isOwnerPerson(p){
+return !!p&&(p.seedKey==='seed:me'||p.name==='أنا'||/صاحب الشغل/.test(p.role||''));
+}
+function learningBlock(){
+if(!REMOTE||!REMOTE.learning)return '';
+const L=REMOTE.learning;
+const bk=L.book||{};
+const pr=L.principle||{};
+const log=Array.isArray(L.log)?L.log:[];
+let html=`<div class="section-heading" style="margin-top:24px"><span>كتاب العمل الحالي</span></div>`;
+html+=`<div class="dept-card">
+<div class="dm">الكتاب الذي يعمل عليه مدرب الفريق</div>
+<div class="dt">📘 ${esc(bk.title||'لم يُحدد بعد')}</div>
+${bk.since?`<div class="task-note">وصل في ${esc(bk.since)}</div>`:''}
+${bk.status?`<div class="task-note">الحالة: ${esc(bk.status)}</div>`:''}
+${bk.next?`<div class="task-note">الخطوة التالية: ${esc(bk.next)}</div>`:''}
+</div>`;
+if(pr.idea){
+const ch=Array.isArray(pr.changes)?pr.changes:[];
+html+=`<div class="dept-card">
+<div class="dm">المبدأ المستخرج${pr.book?' من '+esc(pr.book):''}${pr.date?' · '+esc(pr.date):''}</div>
+<div class="dt">${esc(pr.idea)}</div>
+${ch.length?`<div class="task-note" style="margin-top:8px">ما تغيّر في طريقة عمل المكتب: ${ch.length===1?'تغيير واحد':ch.length+' تغييرات'}</div>`:''}
+${ch.map(x=>`<div class="hist-row" style="margin-bottom:6px">• ${esc(x)}</div>`).join('')}
+</div>`;
+}
+if(log.length){
+html+=`<div class="dept-card">
+<div class="dm">سجل الكتب وما غيّره كل كتاب</div>
+${log.map(x=>{
+const ch=Array.isArray(x.changes)?x.changes:[];
+return `<div class="hist-row" style="margin-bottom:8px"><b>${esc(x.book||'')}</b>${x.date?' — '+esc(x.date):''}<br><span class="task-note">${ch.length?ch.map(c=>esc(c)).join('<br>'):'لا تغيير مسجل بعد'}</span></div>`;
+}).join('')}
+</div>`;
+}
+return html;
+}
+function knowledgeBlock(name){
+if(!REMOTE||!REMOTE.knowledge)return '';
+const k=REMOTE.knowledge[name];
+if(!k)return '';
+const fields=Array.isArray(k.fields)?k.fields:[];
+const entries=Array.isArray(k.entries)?k.entries:[];
+let html=`<div class="section-heading" style="margin-top:24px"><span>قاعدة معرفته</span>${fields.length?`<span class="counter">${esc(fields.join(' · '))}</span>`:''}</div>`;
+if(!entries.length){
+html+=`<div class="dept-card"><div class="task-note">لم تُسجل معرفة بعد. تُضاف أول مادة عند وصول الكتاب المختص بتخصصه.</div></div>`;
+return html;
+}
+entries.forEach(e=>{
+const pr=Array.isArray(e.principles)?e.principles:[];
+const pd=Array.isArray(e.procedures)?e.procedures:[];
+html+=`<div class="dept-card">
+<div class="dm">${esc(e.source||'')}${e.date?' · '+esc(e.date):''}</div>
+${pr.length?`<div class="task-note" style="margin-top:6px">المبادئ</div>`:''}
+${pr.map(x=>`<div class="hist-row" style="margin-bottom:6px">• ${esc(x)}</div>`).join('')}
+${pd.length?`<div class="task-note" style="margin-top:8px">الإجراءات المتبعة</div>`:''}
+${pd.map(x=>`<div class="hist-row" style="margin-bottom:6px">◦ ${esc(x)}</div>`).join('')}
+</div>`;
+});
+return html;
+}
+function showPersonById(id){
+const p=state.people.find(x=>x.id===id);
+if(!p)return;
+currentPersonId=p.id;
+const isOverseer=p.dept===OVERSEER_DEPT;
+const owner=isOwnerPerson(p);
+personContent.innerHTML=`
+<div class="person-profile">
+<div class="avatar">${p.emoji||'👨🏻‍💼'}</div>
+<h3>${esc(p.name)}</h3>
+<p>${esc(p.role)}</p>
+<span class="dept-chip">${owner?'👑 صاحب المكتب':(isOverseer?'🏢 مسؤول عن كل الإدارات':'🏢 '+esc(p.dept))}</span>
+</div>
+<div class="person-actions">
+<button class="mini" id="editPerson">✏️ تعديل بيانات الموظف</button>
+${(!owner&&!isOverseer&&p.dept!==CORE_DEPT)?`<button class="mini" id="makeManager">${p.manager?'مدير الإدارة ✓':'تعيينه مدير للإدارة'}</button>`:''}
+</div>
+${p.notes?`<div class="task"><div class="task-title">مسؤولياته</div><div class="task-note">${esc(p.notes)}</div></div>`:''}
+${(p.name==='مدرب الفريق'||p.dept===CORE_DEPT)?learningBlock():''}
+${knowledgeBlock(p.name)}
+${owner?`<p class="lock-note">🔒 هذا حسابك. مكتبك الخاص ثابت، ولا يمكن نقلك إلى إدارة أخرى أو الاستغناء عنك.</p>`:''}
+${owner?ownerRemoteBlocks():''}
+${owner?'':(isOverseer?
+`<p class="note" style="margin:0 0 18px">سكرتير ومساعد شخصي لصاحب المكتب، وله صلاحية على كل الإدارات، لذلك لا ينقل إلى إدارة واحدة مثل بقية الفريق.</p>`:
+`<div class="section-heading"><span>نقل بين الإدارات</span></div>
+<div class="dept-row">
+<select id="deptSelect">
+${DEPARTMENTS.map(d=>`<option value="${esc(d)}"${d===p.dept?' selected':''}>${esc(d)}</option>`).join('')}
+</select>
+<button class="mini" id="applyTransfer">نقل</button>
+</div>`)}
+<div class="section-heading" style="margin-top:24px">
+<span>قائمة المهام</span>
+<span class="counter">${p.tasks.length} مهام</span>
+</div>
+<button class="primary-btn" id="newTaskHere" style="margin-bottom:12px">＋ مهمة جديدة</button>
+${p.tasks.length?p.tasks.map(t=>`
+<div class="task editable" data-task="${esc(t.id)}">
+<div class="task-title">${esc(t.title)}</div>
+<button class="status ${t.status} status-btn" data-cycle="${esc(t.id)}">
+${statusIcons[t.status]} ${statusNames[t.status]}
+</button>
+${t.dept?`<div class="task-dept">🏢 ${esc(t.dept)}</div>`:''}
+<div class="task-note">${esc(t.note)}</div>
+<div class="task-actions">
+<button class="mini" data-edit="${esc(t.id)}">✏️ تعديل</button>
+<button class="mini" data-del="${esc(t.id)}">🗑 حذف</button>
+</div>
+</div>`).join(''):'<p style="color:#9ca8bc;font-size:12px">لا توجد مهام مسجلة. استخدم «＋ مهمة جديدة».</p>'}
+${owner?'':`<button class="danger" id="removePerson">الاستغناء عن الموظف</button>`}
+`;
+panel.classList.add('open');
+const transferBtn=document.getElementById('applyTransfer');
+if(transferBtn)transferBtn.onclick=()=>{
+if(isOwnerPerson(p)){toast('هذا حسابك — مكتبك ثابت ولا يمكن نقله');return;}
+const target=document.getElementById('deptSelect').value;
+if(target===p.dept){toast('هو بالفعل في إدارة '+target);return;}
+const from=p.dept;
+p.dept=target;
+saveState();
+rebuildOffice();
+showPersonById(p.id);
+toast('تم نقل '+p.name+' من '+from+' إلى '+target);
+};
+const removeBtn=document.getElementById('removePerson');
+if(removeBtn)removeBtn.onclick=()=>askRemove(p.id);
+const managerBtn=document.getElementById('makeManager');
+if(managerBtn)managerBtn.onclick=()=>{
+if(p.manager){toast(p.name+' مدير '+deptLabel(p.dept)+' بالفعل');return;}
+state.people.filter(x=>x.dept===p.dept).forEach(x=>{x.manager=false;});
+p.manager=true;
+saveState();
+rebuildOffice();
+renderTeam();
+showPersonById(p.id);
+toast('تم تعيين '+p.name+' مدير '+deptLabel(p.dept));
+};
+const editPersonBtn=document.getElementById('editPerson');
+if(editPersonBtn)editPersonBtn.onclick=()=>openPersonEditor(p.id);
+const newTaskBtn=document.getElementById('newTaskHere');
+if(newTaskBtn)newTaskBtn.onclick=()=>openTaskEditor(null,p.id);
+personContent.querySelectorAll('[data-cycle]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();cycleTaskStatus(btn.dataset.cycle);};
+});
+personContent.querySelectorAll('[data-edit]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();openTaskEditor(btn.dataset.edit);};
+});
+personContent.querySelectorAll('[data-del]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();askDeleteTask(btn.dataset.del);};
+});
+}
+document.getElementById('closeSide').onclick=()=>panel.classList.remove('open');
+const overlay=document.getElementById('allOverlay');
+const list=document.getElementById('allTasksList');
+let currentFilter='all';
+function renderAllTasks() {
+const c=counts();
+document.getElementById('summary').innerHTML=`
+<div class="summary"><strong>${c.total}</strong><span>إجمالي المهام</span></div>
+<div class="summary"><strong>${c.progress}</strong><span>قيد التنفيذ</span></div>
+<div class="summary"><strong>${c.done}</strong><span>مكتملة</span></div>
+`;
+const tasks=allTasks().filter(t=>
+currentFilter==='all'||t.status===currentFilter
+);
+list.innerHTML=tasks.map(t=>`
+<div class="all-task-item">
+<div class="who">${esc(t.person)} · ${esc(t.role)}</div>
+<strong>${esc(t.title)}</strong>
+<div style="margin-top:8px">
+<button class="status ${t.status} status-btn" data-cycle="${esc(t.id)}">
+${statusIcons[t.status]} ${statusNames[t.status]}
+</button>
+</div>
+<div class="task-note">${esc(t.note)}</div>
+<div class="task-actions">
+<button class="mini" data-edit="${esc(t.id)}">✏️ تعديل</button>
+<button class="mini" data-del="${esc(t.id)}">🗑 حذف</button>
+</div>
+</div>
+`).join('') || '<p style="color:#9ca8bc;text-align:center">لا توجد مهام. استخدم «＋ مهمة جديدة» في الأعلى.</p>';
+}
+document.getElementById('openAll').onclick=()=>{
+currentFilter='all';
+document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b.dataset.filter==='all'));
+renderAllTasks();
+overlay.classList.add('open');
+};
+document.getElementById('closeAll').onclick=()=>overlay.classList.remove('open');
+overlay.addEventListener('click',e=>{
+if(e.target===overlay)overlay.classList.remove('open');
+});
+document.getElementById('filters').addEventListener('click',e=>{
+const b=e.target.closest('button[data-filter]');
+if(!b)return;
+currentFilter=b.dataset.filter;
+document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));
+renderAllTasks();
+});
+const canvas=document.getElementById('scene');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color('#c5d5dc');
+scene.fog=new THREE.Fog('#c5d5dc',32,60);
+const camera=new THREE.PerspectiveCamera(
+48,
+window.innerWidth/window.innerHeight,
+.1,
+100
+);
+camera.position.set(4.5,12,26.5);
+const renderer=new THREE.WebGLRenderer({
+canvas,
+antialias:true,
+alpha:false,
+powerPreference:'high-performance'
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.7));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0.5,1.1,1.4);
+const CAM_TARGET=new THREE.Vector3(0.5,1.1,1.4);
+const CAM_BASE=new THREE.Vector3(3.2,18.5,20.5);
+function fitCamera(){
+const aspect=window.innerWidth/Math.max(1,window.innerHeight);
+const k=Math.max(1,Math.min(1.55,0.98/aspect));
+const dir=CAM_BASE.clone().sub(CAM_TARGET).multiplyScalar(k);
+camera.position.copy(CAM_TARGET.clone().add(dir));
+controls.target.copy(CAM_TARGET);
+camera.updateProjectionMatrix();
+controls.update();
+}
+controls.enableDamping=true;
+controls.dampingFactor=.06;
+controls.enablePan=false;
+controls.minPolarAngle=.62;
+controls.maxPolarAngle=.98;
+controls.minAzimuthAngle=-.5;
+controls.maxAzimuthAngle=.5;
+controls.minDistance=26;
+controls.maxDistance=45;
+controls.rotateSpeed=.55;
+controls.zoomSpeed=.65;
+scene.add(new THREE.AmbientLight(0xffe5c3,1.5));
+const hemi=new THREE.HemisphereLight(0xddeeff,0x795439,1.5);
+scene.add(hemi);
+const sunlight=new THREE.DirectionalLight(0xffe5bc,3);
+sunlight.position.set(-5,12,8);
+sunlight.castShadow=true;
+sunlight.shadow.mapSize.set(2048,2048);
+sunlight.shadow.camera.left=-12;
+sunlight.shadow.camera.right=12;
+sunlight.shadow.camera.top=12;
+sunlight.shadow.camera.bottom=-12;
+sunlight.shadow.bias=-.0003;
+sunlight.shadow.radius=5;
+scene.add(sunlight);
+function mat(color,roughness=.8) {
+return new THREE.MeshStandardMaterial({
+color,roughness
+});
+}
+const wood=mat('#ae7547');
+const woodLight=mat('#c18b5a');
+const darkWood=mat('#65422e');
+const wallMat=mat('#e9e0d0');
+const wallSide=mat('#d1c5b2');
+const metal=mat('#536071');
+const black=mat('#222b37');
+const screenMat=mat('#243b4b');
+const green=mat('#4b9975');
+function box(w,h,d,material,x,y,z,parent=scene) {
+const mesh=new THREE.Mesh(
+new THREE.BoxGeometry(w,h,d),
+material
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+parent.add(mesh);
+return mesh;
+}
+function cylinder(rt,rb,h,material,x,y,z,parent=scene,segments=8) {
+const mesh=new THREE.Mesh(
+new THREE.CylinderGeometry(rt,rb,h,segments),
+material
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+mesh.receiveShadow=true;
+parent.add(mesh);
+return mesh;
+}
+function sphere(radius,material,x,y,z,parent=scene) {
+const mesh=new THREE.Mesh(
+new THREE.SphereGeometry(radius,12,10),
+material
+);
+mesh.position.set(x,y,z);
+mesh.castShadow=true;
+parent.add(mesh);
+return mesh;
+}
+box(16,.35,13,wood,0,-.2,0);
+for(let i=0;i<13;i++) {
+box(15.95,.012,.035,darkWood,0,-.014,-6+i);
+}
+for(let i=-7;i<8;i+=2) {
+for(let j=-6;j<7;j++) {
+box(.025,.01,.96,darkWood,i,.001,j-.5);
+}
+}
+box(16,5,.3,wallMat,0,2.35,-6.5);
+box(.3,5,13,wallSide,-8,2.35,0);
+box(16,.23,.15,darkWood,0,.15,-6.3);
+box(.15,.23,13,darkWood,-7.8,.15,0);
+const windowGlass=new THREE.MeshStandardMaterial({
+color:'#9bd6e7',
+transparent:true,
+opacity:.7,
+roughness:.15,
+metalness:.05
+});
+box(6,2.6,.08,windowGlass,0,3.1,-6.28);
+const frame=mat('#f4e8d2',.4);
+box(6.3,.13,.17,frame,0,4.45,-6.2);
+box(6.3,.13,.17,frame,0,1.8,-6.2);
+box(.13,2.7,.17,frame,-3.1,3.1,-6.2);
+box(.13,2.7,.17,frame,3.1,3.1,-6.2);
+box(.10,2.55,.17,frame,0,3.1,-6.2);
+box(6,.10,.17,frame,0,3.1,-6.2);
+const windowLight=new THREE.PointLight(0xb8e7ff,22,14,2);
+windowLight.position.set(0,4.5,-4.7);
+scene.add(windowLight);
+const rug=mat('#536778');
+box(11,.045,8,rug,0,.015,.2);
+const rugBorder=mat('#b8a27c');
+box(10.85,.012,.035,rugBorder,0,.045,-3.7);
+box(10.85,.012,.035,rugBorder,0,.045,4.1);
+box(.035,.012,7.8,rugBorder,-5.4,.045,.2);
+box(.035,.012,7.8,rugBorder,5.4,.045,.2);
+box(2.3,1.35,.12,darkWood,-7.75,3.3,-2);
+box(2.05,1.1,.05,green,-7.66,3.3,-1.92);
+for(let i=0;i<3;i++) {
+sphere(.16,mat('#8ed0a0'),-7.8,3.1+i*.2,-1.83);
+}
+let clickablePeople=[];
+let labelSprites=[];
+let deskGroup=new THREE.Group();
+scene.add(deskGroup);
+function createPerson(parent,person,index) {
+const group=new THREE.Group();
+parent.add(group);
+const isBot=person.emoji==='🤖';
+const skin=mat(isBot?'#9bd8d5':'#dca77f');
+const shirtColors=[
+'#355e82','#547e66','#8b5d86','#497d91',
+'#a47750','#55729d','#806a55','#428e99'
+];
+const shirt=mat(shirtColors[index]);
+const pants=mat(isBot?'#3e6571':'#34445b');
+const hair=mat('#392c28');
+const shoe=mat('#30333a');
+const torso=box(.52,.65,.4,shirt,0,1.05,.05,group);
+cylinder(.12,.13,.15,skin,0,1.44,.02,group);
+const head=sphere(.27,skin,0,1.72,.03,group);
+head.scale.set(1,.95,.88);
+const cap=sphere(.27,hair,0,1.86,.04,group);
+cap.scale.set(1,.5,.9);
+for(const side of [-1,1]) {
+const arm=box(.15,.48,.17,shirt,side*.34,1.05,.12,group);
+arm.rotation.z=side*.18;
+const hand=sphere(.09,skin,side*.36,.81,.30,group);
+hand.scale.set(1,.8,1);
+}
+for(const side of [-1,1]) {
+const leg=box(.19,.20,.55,pants,side*.14,.58,.43,group);
+leg.rotation.x=-.1;
+box(.2,.13,.28,shoe,side*.14,.49,.72,group);
+}
+for(const side of [-1,1]) {
+sphere(.026,black,side*.09,1.75,.265,group);
+}
+group.position.y=.06;
+return group;
+}
+const WALK={
+mesh:new Map(),
+desk:new Map(),
+active:[],
+max:window.innerWidth<620?2:4,
+nextDrive:0,
+meeting:null
+};
+window.__life=()=>({walking:WALK.active.length,meeting:WALK.meeting?WALK.meeting.dept:''});
+function createDesk(person,index,x,z,rot) {
+const desk=new THREE.Group();
+desk.position.set(x,0,z);
+desk.rotation.y=rot||0;
+desk.scale.setScalar(.82);
+deskGroup.add(desk);
+const isBot=person.emoji==='🤖';
+const top=box(1.75,.13,1.05,woodLight,0,1.12,0,desk);
+box(1.8,.07,.05,darkWood,0,1.05,.51,desk);
+for(const dx of [-.72,.72]) {
+for(const dz of [-.39,.39]) {
+box(.09,1.05,.09,metal,dx,.52,dz,desk);
+}
+}
+box(.94,.58,.09,black,0,1.58,-.30,desk);
+box(.84,.48,.025,screenMat,0,1.58,-.245,desk);
+const screenFace=mat(isBot?'#244d52':'#34566c');
+box(.76,.38,.008,screenFace,0,1.58,-.225,desk);
+for(let i=0;i<3;i++) {
+box(.43-i*.07,.025,.012,
+mat(i===0?'#e6b86b':'#80aab8'),
+-.09,1.68-i*.085,-.216,desk
+);
+}
+box(.12,.20,.13,metal,0,1.22,-.3,desk);
+box(.48,.045,.25,metal,0,1.13,-.3,desk);
+box(.62,.045,.22,black,0,1.22,.27,desk);
+for(let i=0;i<4;i++) {
+box(.48,.008,.012,metal,0,1.246,.19+i*.05,desk);
+}
+sphere(.075,black,.46,1.23,.28,desk);
+const chair=new THREE.Group();
+chair.position.set(0,0,.94);
+desk.add(chair);
+box(.72,.15,.7,mat('#475569'),0,.75,0,chair);
+box(.72,.75,.13,mat('#3e4b60'),0,1.13,.32,chair);
+cylinder(.07,.09,.54,metal,0,.35,0,chair);
+box(.65,.08,.5,metal,0,.08,0,chair);
+for(const side of [-1,1]) {
+box(.09,.34,.09,metal,side*.28,.65,.03,chair);
+}
+box(.52,.07,.52,mat('#3f4b5c'),0,.48,1.34,desk);
+box(.52,.62,.07,mat('#3f4b5c'),0,.78,1.60,desk);
+for(const dx of [-.2,.2]) {
+for(const dz of [-.2,.2]) {
+box(.05,.48,.05,metal,dx,.24,1.34+dz,desk);
+}
+}
+const personMesh=createPerson(desk,person,index);
+personMesh.position.set(0,.83,.91);
+WALK.mesh.set(person.id,personMesh);
+WALK.desk.set(person.id,desk);
+const sprite=createNameplate(person);
+sprite.position.set(0,3.25,.85);
+desk.add(sprite);
+clickablePeople.push({mesh:personMesh,id:person.id});
+sprite.userData.employee=!person.manager&&person.dept!==OVERSEER_DEPT&&person.dept!==CORE_DEPT&&!isOwnerLike(person);
+labelSprites.push(sprite);
+return desk;
+}
+function createNameplate(person) {
+const c=document.createElement('canvas');
+c.width=512;
+c.height=210;
+const ctx=c.getContext('2d');
+ctx.fillStyle='rgba(25,32,48,.94)';
+ctx.beginPath();
+ctx.roundRect(15,15,482,175,24);
+ctx.fill();
+ctx.strokeStyle='#e6b86b';
+ctx.lineWidth=4;
+ctx.stroke();
+ctx.fillStyle='#f3cb86';
+ctx.font='bold 46px Cairo, sans-serif';
+ctx.textAlign='center';
+ctx.fillText(person.name,256,76);
+ctx.fillStyle='#d0d7e4';
+ctx.font='26px Cairo, sans-serif';
+ctx.fillText(person.role,256,116);
+ctx.fillStyle='#8fd3b3';
+ctx.font='24px Cairo, sans-serif';
+ctx.fillText(person.dept,256,158);
+const texture=new THREE.CanvasTexture(c);
+texture.colorSpace=THREE.SRGBColorSpace;
+const sprite=new THREE.Sprite(
+new THREE.SpriteMaterial({
+map:texture,
+transparent:true,
+depthWrite:false
+})
+);
+sprite.scale.set(1.5,.66,1);
+return sprite;
+}
+const ZONE_POS={
+'وظائف':[-5.4,-4.6],
+'تطوير':[-1.0,-4.6],
+'محتوى':[-5.4,-1.4],
+'مبيعات':[-1.0,-1.4],
+'جودة':[-5.4,1.6],
+'استثمار':[0,1.6],
+'الصحة':[5.4,1.6],
+'البيت':[-5.4,4.2],
+'العلاقات':[0,4.2],
+'الفلوس الشخصية':[5.4,4.2],
+'التعلم والتطوير':[6.4,-0.2]
+};
+let clickableDepts=[];
+const zoneLamps={};
+let showAllNames=window.innerWidth>=620;
+function applyLabelVisibility(){
+labelSprites.forEach(sprite=>{
+sprite.visible=showAllNames||!sprite.userData.employee;
+});
+}
+function zoneSize(dept){
+const p=ZONE_POS[dept]||[0,0];
+const leftBlock=p[1]<-2;
+return leftBlock?[4.4,3.0]:[4.8,2.6];
+}
+function buildDeptZone(dept){
+const pos=ZONE_POS[dept];
+if(!pos)return null;
+const [w,d]=zoneSize(dept);
+const [x,z]=pos;
+const zone=new THREE.Group();
+scene.add(zone);
+const floorMat=mat('#5a6f80',.9);
+box(w-.2,.05,d-.2,floorMat,x,.06,z,zone);
+const dividerMat=new THREE.MeshStandardMaterial({color:'#9fd3e6',transparent:true,opacity:.26,roughness:.1,metalness:.05});
+const post=mat('#3f3126',.6);
+box(w-.2,.95,.07,dividerMat,x,.55,z-d/2+.05,zone);
+box(.07,.95,d-.2,dividerMat,x-w/2+.05,.55,z,zone);
+box(.07,.95,d-.2,dividerMat,x+w/2-.05,.55,z,zone);
+box(w-.2,.1,.1,post,x,1.05,z-d/2+.05,zone);
+const sign=createSignSprite(deptLabel(dept),'إدارة');
+sign.scale.set(2.5,1.1,1);
+sign.position.set(x,1.95,z-d/2+.35);
+zone.add(sign);
+clickableDepts.push({mesh:sign,dept:dept});
+const lamp=new THREE.Mesh(
+new THREE.SphereGeometry(.16,12,12),
+new THREE.MeshStandardMaterial({color:'#e2574c',emissive:'#e2574c',emissiveIntensity:1.4,roughness:.4})
+);
+lamp.position.set(x+w/2-.35,1.55,z-d/2+.35);
+lamp.visible=false;
+zone.add(lamp);
+zoneLamps[dept]=lamp;
+return {x:x,z:z,w:w,d:d};
+}
+function rebuildOffice(){
+deskGroup.traverse(obj=>{
+if(obj.geometry)obj.geometry.dispose();
+if(obj.material){
+if(obj.material.map)obj.material.map.dispose();
+obj.material.dispose();
+}
+});
+scene.remove(deskGroup);
+deskGroup=new THREE.Group();
+scene.add(deskGroup);
+clickablePeople=[];
+clickableDepts=[];
+labelSprites=[];
+const ownerSlot={x:3.85,z:-4.0,rot:Math.PI};
+const secretarySlot={x:2.6,z:-0.85,rot:0};
+const trainerSlot={x:5.2,z:-0.85,rot:0};
+DEPARTMENTS.filter(d=>ZONE_POS[d]).forEach(dept=>buildDeptZone(dept));
+buildMeetingCorner();
+let secretaryTaken=false,trainerTaken=false;
+state.people.forEach((person,i)=>{
+if(isOwnerLike(person)){
+createDesk(person,i,ownerSlot.x,ownerSlot.z,ownerSlot.rot);
+return;
+}
+if(person.dept===OVERSEER_DEPT&&!secretaryTaken){
+secretaryTaken=true;
+createDesk(person,i,secretarySlot.x,secretarySlot.z,secretarySlot.rot);
+return;
+}
+if(person.dept===CORE_DEPT&&!trainerTaken){
+trainerTaken=true;
+createDesk(person,i,trainerSlot.x,trainerSlot.z,trainerSlot.rot);
+return;
+}
+const zone=ZONE_POS[person.dept];
+if(!zone){
+createDesk(person,i,0,-0.85,0);
+return;
+}
+const mates=state.people.filter(p=>p.dept===person.dept&&!isOwnerLike(p));
+const idx=mates.findIndex(p=>p.id===person.id);
+const manager=deptManager(person.dept);
+let slotIndex=idx;
+if(manager&&manager.id!==person.id){
+const others=mates.filter(p=>p.id!==manager.id);
+slotIndex=others.findIndex(p=>p.id===person.id)+1;
+}else if(manager&&manager.id===person.id){
+slotIndex=0;
+}
+if(slotIndex<0)slotIndex=0;
+const offsets=[-1.45,0,1.45];
+const row=Math.floor(slotIndex/3);
+const col=slotIndex%3;
+createDesk(person,i,zone[0]+offsets[col],zone[1]+row*1.15,0);
+});
+applyLabelVisibility();
+const overdue=overdueDepts();
+Object.keys(zoneLamps).forEach(dept=>{
+zoneLamps[dept].visible=overdue.has(dept);
+});
+const countEl=document.getElementById('teamCount');
+if(countEl)countEl.textContent=String(state.people.length);
+}
+function createPlant(x,z) {
+const pot=mat('#bd8052');
+cylinder(.3,.23,.5,pot,x,.25,z,scene,8);
+cylinder(.29,.29,.07,mat('#55402c'),x,.51,z,scene,8);
+for(let i=0;i<6;i++) {
+const angle=i*Math.PI/3;
+const leaf=sphere(.24,mat('#3c8060'),
+x+Math.cos(angle)*.22,
+.85+Math.sin(i)*.15,
+z+Math.sin(angle)*.22
+);
+leaf.scale.set(.7,1.5,.65);
+}
+}
+createPlant(-6.7,4.8);
+createPlant(6.7,4.8);
+for(const x of [-4,0,4]) {
+const light=new THREE.PointLight(0xffe0b1,9,7,2);
+light.position.set(x,4.2,0);
+scene.add(light);
+cylinder(.22,.22,.06,mat('#e6b86b'),x,4.75,0);
+}
+function createSignSprite(text,sub) {
+const c=document.createElement('canvas');
+c.width=512;
+c.height=150;
+const ctx=c.getContext('2d');
+ctx.fillStyle='rgba(18,24,38,.95)';
+ctx.beginPath();
+ctx.roundRect(10,10,492,130,26);
+ctx.fill();
+ctx.strokeStyle='#e6b86b';
+ctx.lineWidth=5;
+ctx.stroke();
+ctx.fillStyle='#f3cb86';
+ctx.font='bold 50px Cairo, sans-serif';
+ctx.textAlign='center';
+ctx.fillText(text,256,74);
+if(sub) {
+ctx.fillStyle='#d0d7e4';
+ctx.font='25px Cairo, sans-serif';
+ctx.fillText(sub,256,116);
+}
+const tex=new THREE.CanvasTexture(c);
+tex.colorSpace=THREE.SRGBColorSpace;
+const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+map:tex,
+transparent:true,
+depthWrite:false
+}));
+sprite.scale.set(2.1,.62,1);
+return sprite;
+}
+function buildMeetingCorner() {
+const cx=2.6,cz=-0.2;
+const g=new THREE.Group();
+scene.add(g);
+cylinder(.62,.62,.08,mat('#b58753'),cx,.74,cz,g,20);
+cylinder(.09,.12,.7,metal,cx,.36,cz,g,10);
+for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+const sx=cx+Math.cos(a)*.85, sz=cz+Math.sin(a)*.85;
+box(.44,.06,.44,mat('#3f4b5c'),sx,.48,sz,g);
+box(.44,.5,.06,mat('#3f4b5c'),sx,.72,sz+(Math.sin(a)>.3?.18:(Math.sin(a)<-.3?-.18:0)),g);
+}
+const sign=createSignSprite('قاعة الاجتماعات','حسب الحالة');
+sign.scale.set(2.2,.95,1);
+sign.position.set(cx,2.2,cz);
+g.add(sign);
+clickableDepts.push({mesh:sign,dept:'استثمار'});
+}
+function buildPrivateOffice() {
+const room=new THREE.Group();
+scene.add(room);
+const rx1=1.6,rx2=6.1,rz1=-6.3,rz2=-1.7;
+const cx=(rx1+rx2)/2,cz=(rz1+rz2)/2,w=rx2-rx1,d=rz2-rz1;
+box(w,.07,d,mat('#b58753'),cx,.04,cz,room);
+box(w-1.1,.02,d-1.2,mat('#4d6070'),cx,.08,cz,room);
+box(.16,2.95,d,wallMat,rx1,1.47,cz,room);
+box(.16,2.95,d,wallSide,rx2,1.47,cz,room);
+const glassWall=new THREE.MeshStandardMaterial({
+color:'#9fd3e6',transparent:true,opacity:.34,roughness:.06,metalness:.05
+});
+const doorX1=2.2,doorX2=3.6;
+box(doorX1-rx1,2.95,.07,glassWall,(rx1+doorX1)/2,1.47,rz2,room);
+box(rx2-doorX2,2.95,.07,glassWall,(doorX2+rx2)/2,1.47,rz2,room);
+const frameMat=mat('#3f3126',.6);
+box(.12,2.95,.16,frameMat,doorX1,1.47,rz2,room);
+box(.12,2.95,.16,frameMat,doorX2,1.47,rz2,room);
+box(doorX2-doorX1+.24,.14,.16,frameMat,(doorX1+doorX2)/2,2.9,rz2,room);
+box(rx2-rx1+.1,.16,.18,frameMat,(rx1+rx2)/2,2.95,rz2,room);
+box(.14,2.95,.18,frameMat,rx1,1.47,rz2,room);
+box(.14,2.95,.18,frameMat,rx2,1.47,rz2,room);
+box(doorX2-doorX1,.06,.34,mat('#8a6a45',.5),(doorX1+doorX2)/2,.06,rz2,room);
+const sign=createSignSprite('مكتبي الخاص','مكتب صاحب الشغل');
+sign.position.set((doorX1+doorX2)/2,3.4,rz2+.15);
+room.add(sign);
+const roomLight=new THREE.PointLight(0xffd9a8,12,7,2);
+roomLight.position.set(cx,2.6,cz);
+room.add(roomLight);
+cylinder(.22,.17,.4,mat('#bd8052'),rx2-.75,.24,rz2-.75,room,8);
+for(let i=0;i<5;i++) {
+const a=i*Math.PI/2.5;
+const leaf=sphere(.19,mat('#3c8060'),
+rx2-.75+Math.cos(a)*.16,
+.62+Math.sin(i)*.12,
+rz2-.75+Math.sin(a)*.16,
+room
+);
+leaf.scale.set(.7,1.4,.65);
+}
+}
+buildPrivateOffice();
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+let pointerStart=null;
+function getPersonObjects() {
+const people=clickablePeople.flatMap(p=>[p.mesh,...(p.mesh.children||[])]);
+const signs=(typeof clickableDepts!=='undefined'?clickableDepts:[]).map(d=>d.mesh);
+return people.concat(signs);
+}
+canvas.addEventListener('pointerdown',e=>{
+pointerStart={x:e.clientX,y:e.clientY};
+});
+canvas.addEventListener('pointerup',e=>{
+if(!pointerStart)return;
+const dx=e.clientX-pointerStart.x;
+const dy=e.clientY-pointerStart.y;
+pointerStart=null;
+if(Math.abs(dx)+Math.abs(dy)>10)return;
+const rect=canvas.getBoundingClientRect();
+pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+raycaster.setFromCamera(pointer,camera);
+const hits=raycaster.intersectObjects(getPersonObjects(),true);
+if(hits.length) {
+let obj=hits[0].object;
+let found=null;
+while(obj&&!found) {
+found=clickablePeople.find(p=>p.mesh===obj)||null;
+obj=obj.parent;
+}
+if(found){
+if(found.dept)openDept(found.dept);
+else showPersonById(found.id);
+}
+}
+});
+const clock=new THREE.Clock();
+const HOME_LOCAL=new THREE.Vector3(0,.83,.91);
+const SEAT_LOCAL=new THREE.Vector3(0,.72,1.34);
+function walkTo(personId,target,opts){
+if(WALK.active.some(w=>w.id===personId))return false;
+const mesh=WALK.mesh.get(personId);
+const desk=WALK.desk.get(personId);
+if(!mesh||!desk)return false;
+if(WALK.active.length>=WALK.max)return false;
+const from=new THREE.Vector3();
+mesh.getWorldPosition(from);
+scene.attach(mesh);
+const d=from.distanceTo(target);
+WALK.active.push({
+id:personId,
+mesh:mesh,
+desk:desk,
+from:from,
+to:target.clone(),
+t:0,
+dur:Math.max(.8,d/.85),
+dwell:(opts&&opts.dwell)||6,
+wait:0,
+phase:'go'
+});
+return true;
+}
+function returnHome(w){
+scene.attach(w.mesh);
+w.desk.attach(w.mesh);
+w.mesh.position.copy(HOME_LOCAL);
+}
+function updateWalks(dt){
+for(let i=WALK.active.length-1;i>=0;i--){
+const w=WALK.active[i];
+if(w.phase==='go'){
+w.t=Math.min(1,w.t+dt/w.dur);
+const e=w.t<.5?2*w.t*w.t:1-Math.pow(-2*w.t+2,2)/2;
+w.mesh.position.lerpVectors(w.from,w.to,e);
+w.mesh.rotation.y=Math.atan2(w.to.x-w.from.x,w.to.z-w.from.z);
+if(w.t>=1)w.phase='stay';
+}else if(w.phase==='stay'){
+w.wait+=dt;
+if(w.wait>=w.dwell)w.phase='back';
+}else{
+w.t=Math.max(0,w.t-dt/(w.dur*.9));
+w.mesh.position.lerpVectors(w.from,w.to,w.t);
+if(w.t<=0){returnHome(w);WALK.active.splice(i,1);}
+}
+}
+}
+function overdueItemsByDept(){
+const today=todayISO();
+const out={};
+remoteWork().forEach(w=>{
+if(!workIsOpen(w))return;
+if(!w.due||w.due>=today)return;
+const d=w.dept||'';
+out[d]=(out[d]||0)+1;
+});
+return out;
+}
+function meetingSeats(){
+return [
+new THREE.Vector3(2.35,.75,-0.2),
+new THREE.Vector3(2.85,.75,-0.2),
+new THREE.Vector3(2.6,.75,-0.55),
+new THREE.Vector3(2.6,.75,.15)
+];
+}
+function startMeeting(dept){
+if(WALK.meeting&&Date.now()-WALK.meeting.started<45000)return;
+const crew=state.people.filter(p=>p.dept===dept&&!isOwnerLike(p)&&p.dept!==OVERSEER_DEPT&&p.dept!==CORE_DEPT).slice(0,3);
+if(crew.length<2)return;
+const seats=meetingSeats();
+let seated=0;
+crew.forEach((p,i)=>{
+if(walkTo(p.id,seats[i%seats.length],{dwell:22}))seated++;
+});
+if(seated)WALK.meeting={dept:dept,started:Date.now()};
+}
+function driveLife(){
+const now=Date.now();
+if(now<WALK.nextDrive)return;
+WALK.nextDrive=now+9000;
+const byDept=overdueItemsByDept();
+const waiting=new Set(((REMOTE&&REMOTE.decisions)||[]).filter(d=>d&&d.dept).map(d=>d.dept));
+Object.keys(byDept).forEach(dept=>{
+if(byDept[dept]>=2||waiting.has(dept))startMeeting(dept);
+});
+const late=remoteWork().filter(w=>w&&workIsOpen(w)&&w.due&&w.due<todayISO());
+for(const w of late){
+if(WALK.active.length>=WALK.max)break;
+const person=state.people.find(p=>p.name===w.person);
+if(!person)continue;
+const manager=deptManager(person.dept);
+const targetDesk=manager?WALK.desk.get(manager.id):null;
+const target=new THREE.Vector3();
+if(targetDesk){
+targetDesk.getWorldPosition(target);
+target.add(new THREE.Vector3(0,.72,1.34));
+}else{
+const z=ZONE_POS[person.dept];
+if(!z)continue;
+target.set(z[0],.72,z[1]+1.2);
+}
+walkTo(person.id,target,{dwell:7});
+}
+}
+function animate() {
+requestAnimationFrame(animate);
+const time=clock.getElapsedTime();
+labelSprites.forEach((sprite,i)=>{
+sprite.position.y=3.25+Math.sin(time*1.2+i*.7)*.045;
+});
+const dt=Math.min(.05,clock.getDelta());
+try{ updateWalks(dt); driveLife(); }catch(e){}
+controls.update();
+renderer.render(scene,camera);
+}
+function resize() {
+const width=canvas.clientWidth;
+const height=canvas.clientHeight;
+camera.aspect=width/height;
+fitCamera();
+renderer.setSize(width,height,false);
+}
+window.addEventListener('resize',resize);
+resize();
+animate();
+const toastEl=document.getElementById('toast');
+let toastTimer=null;
+function toast(message){
+toastEl.textContent=message;
+toastEl.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2800);
+}
+function markSaved(ok){
+const chip=document.getElementById('saveChip');
+if(!chip)return;
+if(ok){
+const time=new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});
+chip.textContent='✓ محفوظ على هذا الجهاز · '+time;
+chip.classList.remove('warn');
+}else{
+chip.textContent='⚠ تعذر الحفظ على هذا الجهاز';
+chip.classList.add('warn');
+}
+}
+function openOverlay(id){document.getElementById(id).classList.add('open');}
+function closeOverlay(id){document.getElementById(id).classList.remove('open');}
+function renderTeam(){
+const listEl=document.getElementById('teamList');
+listEl.innerHTML=state.people.map(p=>`
+<button class="team-row" data-person="${esc(p.id)}">
+<span class="emo">${p.emoji||'👨🏻‍💼'}</span>
+<span class="who"><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(p.dept)}</small></span>
+<span class="go">${p.tasks.length} مهام ›</span>
+</button>`).join('') || '<p class="note">لا يوجد موظفون بعد. استخدم «تعيين موظف جديد».</p>';
+}
+document.getElementById('teamList').addEventListener('click',e=>{
+const row=e.target.closest('[data-person]');
+if(!row)return;
+closeOverlay('teamOverlay');
+showPersonById(row.dataset.person);
+});
+function fillDeptSelects(){
+const hireDept=document.getElementById('hireDept');
+hireDept.innerHTML=DEPARTMENTS.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+}
+function openHire(){
+fillDeptSelects();
+openOverlay('hireOverlay');
+setTimeout(()=>document.getElementById('hireName').focus(),120);
+}
+document.getElementById('openHire').onclick=openHire;
+document.getElementById('hireFromList').onclick=()=>{closeOverlay('teamOverlay');openHire();};
+document.getElementById('closeHire').onclick=()=>closeOverlay('hireOverlay');
+document.getElementById('openTeam').onclick=()=>{renderTeam();openOverlay('teamOverlay');};
+document.getElementById('closeTeam').onclick=()=>closeOverlay('teamOverlay');
+document.getElementById('hireForm').onsubmit=e=>{
+e.preventDefault();
+const name=document.getElementById('hireName').value.trim();
+const role=document.getElementById('hireRole').value.trim();
+const dept=document.getElementById('hireDept').value;
+const raw=document.getElementById('hireTasks').value.trim();
+if(!name||!role){toast('اكتب الاسم والمسمى الوظيفي');return;}
+if(state.people.length>=MAX_DESKS){
+toast('المكتب ممتلئ ('+MAX_DESKS+' شخصاً كحد أقصى). استغنِ عن أحد الموظفين أولاً.');
+return;
+}
+const tasks=raw?raw.split('\n').map(line=>line.trim()).filter(Boolean).map(line=>{
+const parts=line.split('|');
+return {
+title:parts[0].trim().slice(0,120),
+status:'pending',
+note:(parts[1]||'').trim().slice(0,300)
+};
+}).filter(t=>t.title):[];
+const person={
+manager:false,
+notes:'',
+id:'p'+Date.now().toString(36),
+name:name.slice(0,40),
+role:role.slice(0,60),
+dept:dept,
+emoji:'🧑🏻‍💼',
+tasks:tasks
+};
+if(!deptManager(person.dept))person.manager=true;
+state.people.push(person);
+saveState();
+rebuildOffice();
+renderTeam();
+e.target.reset();
+closeOverlay('hireOverlay');
+toast('تم تعيين '+person.name+' في '+deptLabel(person.dept)+(person.manager?' كمدير للإدارة':''));
+showPersonById(person.id);
+};
+let pendingConfirm=null;
+function confirmAction(opts){
+pendingConfirm=opts||{};
+document.getElementById('confirmTitle').textContent=opts.title||'تأكيد';
+document.getElementById('confirmText').textContent=opts.text||'';
+document.getElementById('confirmYes').textContent=opts.label||'تأكيد';
+openOverlay('confirmOverlay');
+}
+document.getElementById('closeReplace').onclick=()=>{pendingReplaceId=null;closeOverlay('replaceOverlay');};
+document.getElementById('replaceConfirm').onclick=()=>{
+const leaving=state.people.find(x=>x.id===pendingReplaceId);
+const nextId=document.getElementById('replaceSelect').value;
+const next=state.people.find(x=>x.id===nextId);
+pendingReplaceId=null;
+closeOverlay('replaceOverlay');
+if(!leaving||!next)return;
+next.manager=true;
+leaving.manager=false;
+state.people=state.people.filter(x=>x.id!==leaving.id);
+saveState();
+rebuildOffice();
+renderTeam();
+if(document.getElementById('allOverlay').classList.contains('open'))renderAllTasks();
+panel.classList.remove('open');
+currentPersonId=null;
+toast('تم الاستغناء عن '+leaving.name+'، وأصبح '+next.name+' مدير '+deptLabel(next.dept));
+};
+document.getElementById('closeConfirm').onclick=()=>{pendingConfirm=null;closeOverlay('confirmOverlay');};
+document.getElementById('confirmCancel').onclick=()=>{pendingConfirm=null;closeOverlay('confirmOverlay');};
+document.getElementById('confirmYes').onclick=()=>{
+const action=pendingConfirm;
+pendingConfirm=null;
+closeOverlay('confirmOverlay');
+if(action&&typeof action.onYes==='function')action.onYes();
+};
+let pendingReplaceId=null;
+function askRemove(id){
+const p=state.people.find(x=>x.id===id);
+if(!p)return;
+if(isOwnerPerson(p)){
+toast('هذا حسابك — لا يمكن الاستغناء عنك');
+return;
+}
+if(p.manager){
+const others=state.people.filter(x=>x.dept===p.dept&&x.id!==p.id);
+if(others.length){
+pendingReplaceId=id;
+const sel=document.getElementById('replaceSelect');
+sel.innerHTML=others.map(x=>`<option value="${esc(x.id)}">${esc(x.name)} — ${esc(x.role)}</option>`).join('');
+document.getElementById('replaceText').textContent='هذا مدير '+deptLabel(p.dept)+'. اختر من يتولى الإدارة مكانه قبل الاستغناء عنه.';
+openOverlay('replaceOverlay');
+return;
+}
+}
+confirmAction({
+title:'استغناء عن موظف',
+text:'هل تريد بالتأكيد الاستغناء عن '+p.name+' ('+p.role+')؟ سيُحذف من المكتب ومن القوائم، وستُحذف مهامه معه، ولا يعود إلا إذا أعدت تعيينه.',
+label:'استغناء',
+onYes:()=>{
+state.people=state.people.filter(x=>x.id!==id);
+saveState();
+rebuildOffice();
+renderTeam();
+if(document.getElementById('allOverlay').classList.contains('open'))renderAllTasks();
+panel.classList.remove('open');
+currentPersonId=null;
+toast('تم الاستغناء عن '+p.name);
+}
+});
+}
+document.getElementById('exportBtn').onclick=()=>{
+try{
+const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+const url=URL.createObjectURL(blob);
+const a=document.createElement('a');
+a.href=url;
+a.download='maktabi-'+new Date().toISOString().slice(0,10)+'.json';
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(url),5000);
+toast('تم تجهيز ملف النسخة الاحتياطية');
+}catch(err){
+toast('التصدير غير متاح على هذا المتصفح');
+}
+};
+document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
+document.getElementById('importFile').addEventListener('change',e=>{
+const file=e.target.files&&e.target.files[0];
+if(!file)return;
+const reader=new FileReader();
+reader.onload=()=>{
+try{
+const parsed=JSON.parse(String(reader.result));
+if(!parsed||!Array.isArray(parsed.people))throw new Error('bad file');
+state=normalizeState(parsed);
+saveState();
+rebuildOffice();
+renderTeam();
+panel.classList.remove('open');
+toast('تم استيراد '+state.people.length+' موظف من الملف');
+}catch(err){
+toast('الملف ليس نسخة احتياطية صالحة');
+}
+e.target.value='';
+};
+reader.onerror=()=>{toast('تعذر قراءة الملف');e.target.value='';};
+reader.readAsText(file);
+});
+let currentDeptName=null;
+function openDept(dept){
+currentDeptName=dept;
+const manager=deptManager(dept);
+const people=deptPeople(dept);
+const tasks=people.flatMap(p=>p.tasks.map(t=>({...t,person:p.name})));
+document.getElementById('deptTitle').textContent='🏢 '+deptLabel(dept);
+document.getElementById('deptContent').innerHTML=`
+<div class="dept-card">
+<div class="dm">مدير الإدارة</div>
+<div class="dt">${manager?esc(manager.name):'لا يوجد مدير بعد'}</div>
+${manager?`<div class="task-note">${esc(manager.role)}</div>
+<div class="task-actions"><button class="mini" data-open-person="${esc(manager.id)}">فتح ملف المدير</button></div>`:''}
+</div>
+${deptRemoteBlocks(dept)}
+<div class="section-heading"><span>الفريق</span><span class="counter">${people.length} أشخاص</span></div>
+${people.map(p=>`
+<button class="team-row" data-open-person="${esc(p.id)}">
+<span class="emo">${p.emoji||'👨🏻‍💼'}</span>
+<span class="who"><b>${esc(p.name)}</b><small>${esc(p.role)}${p.manager?' · مدير':''}</small></span>
+<span class="go">${p.tasks.length} مهام ›</span>
+</button>`).join('')}
+<div class="section-heading" style="margin-top:20px"><span>مهام الإدارة</span><span class="counter">${tasks.length}</span></div>
+${tasks.length?tasks.map(t=>`
+<div class="dept-card">
+<div class="dt">${esc(t.title)}</div>
+<div class="dm">${esc(t.person)}</div>
+<button class="status ${t.status} status-btn" data-cycle="${esc(t.id)}">${statusIcons[t.status]} ${statusNames[t.status]}</button>
+${t.note?`<div class="task-note">${esc(t.note)}</div>`:''}
+<div class="task-actions">
+<button class="mini" data-edit="${esc(t.id)}">✏️ تعديل</button>
+<button class="mini" data-del="${esc(t.id)}">🗑 حذف</button>
+</div>
+</div>`).join(''):'<p style="color:#9ca8bc;font-size:12px">لا توجد مهام في هذه الإدارة.</p>'}
+<button class="primary-btn" id="deptNewTask" style="margin-top:14px">＋ مهمة جديدة للإدارة</button>
+<p class="note">تتسلم الأعمال بين الإدارات وتطلع كل إدارة على عمل الأخرى. وإذا كان العمل بانتظار جهة أخرى، فحوّله من «تعديل المهمة» واختر المسؤول الجديد.</p>
+`;
+openOverlay('deptOverlay');
+const content=document.getElementById('deptContent');
+content.querySelectorAll('[data-open-person]').forEach(btn=>{
+btn.onclick=()=>{closeOverlay('deptOverlay');showPersonById(btn.dataset.openPerson);};
+});
+content.querySelectorAll('[data-cycle]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();cycleTaskStatus(btn.dataset.cycle);};
+});
+content.querySelectorAll('[data-edit]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();openTaskEditor(btn.dataset.edit);};
+});
+content.querySelectorAll('[data-del]').forEach(btn=>{
+btn.onclick=e=>{e.stopPropagation();askDeleteTask(btn.dataset.del);};
+});
+document.getElementById('deptNewTask').onclick=()=>{
+const target=manager||people[0];
+if(!target){toast('لا يوجد أحد في هذه الإدارة');return;}
+openTaskEditor(null,target.id);
+};
+}
+document.getElementById('closeDept').onclick=()=>closeOverlay('deptOverlay');
+function renderDeptsList(){
+const listEl=document.getElementById('deptsList');
+const rows=DEPARTMENTS.filter(d=>d!=='الإدارة').map(dept=>{
+const manager=deptManager(dept);
+const people=deptPeople(dept);
+const tasks=people.reduce((n,p)=>n+p.tasks.length,0);
+return `<button class="team-row" data-open-dept="${esc(dept)}">
+<span class="emo">🏢</span>
+<span class="who"><b>${esc(deptLabel(dept))}</b><small>${overdueDepts().has(dept)?'🔴 ':''}${deptLight(dept)?deptLight(dept)+' ':''}${manager?esc(manager.name):'لا يوجد مدير'} · ${people.length} أشخاص · ${tasks} مهام</small></span>
+<span class="go">›</span>
+</button>`;
+}).join('');
+const extra=state.people.filter(p=>p.dept===OVERSEER_DEPT||p.dept===CORE_DEPT).map(p=>
+`<button class="team-row" data-open-person="${esc(p.id)}">
+<span class="emo">${p.emoji||'🤖'}</span>
+<span class="who"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span>
+<span class="go">${p.tasks.length} مهام ›</span>
+</button>`).join('');
+listEl.innerHTML=rows+`<div class="section-heading" style="margin-top:18px"><span>خارج الإدارات</span></div>`+extra;
+listEl.querySelectorAll('[data-open-dept]').forEach(btn=>{
+btn.onclick=()=>{closeOverlay('deptsOverlay');openDept(btn.dataset.openDept);};
+});
+listEl.querySelectorAll('[data-open-person]').forEach(btn=>{
+btn.onclick=()=>{closeOverlay('deptsOverlay');showPersonById(btn.dataset.openPerson);};
+});
+}
+document.getElementById('openDepts').onclick=()=>{renderDeptsList();openOverlay('deptsOverlay');};
+document.getElementById('closeDepts').onclick=()=>closeOverlay('deptsOverlay');
+let editingPersonId=null;
+function openPersonEditor(personId){
+const p=state.people.find(x=>x.id===personId);
+if(!p)return;
+editingPersonId=p.id;
+const owner=isOwnerPerson(p);
+const overseer=p.dept===OVERSEER_DEPT;
+document.getElementById('personEditTitle').textContent='✏️ تعديل بيانات '+p.name;
+document.getElementById('peName').value=p.name;
+document.getElementById('peRole').value=p.role;
+document.getElementById('peNotes').value=p.notes||'';
+const deptWrap=document.getElementById('peDeptWrap');
+const lockNote=document.getElementById('peLockNote');
+const deptSelect=document.getElementById('peDept');
+if(owner||overseer){
+deptWrap.style.display='none';
+lockNote.style.display='block';
+lockNote.textContent=owner
+?'🔒 الإدارة غير قابلة للتغيير: هذا حسابك ومكتبك الخاص ثابت.'
+:'🔒 السكرتير مسؤول عن كل الإدارات، ولا ينقل إلى إدارة واحدة.';
+}else{
+deptWrap.style.display='';
+lockNote.style.display='none';
+deptSelect.innerHTML=DEPARTMENTS.map(d=>`<option value="${esc(d)}"${d===p.dept?' selected':''}>${esc(d)}</option>`).join('');
+}
+openOverlay('personEditOverlay');
+setTimeout(()=>document.getElementById('peName').focus(),140);
+}
+document.getElementById('closePersonEdit').onclick=()=>closeOverlay('personEditOverlay');
+document.getElementById('peSave').onclick=()=>{
+const p=state.people.find(x=>x.id===editingPersonId);
+if(!p){closeOverlay('personEditOverlay');return;}
+const name=document.getElementById('peName').value.trim();
+const role=document.getElementById('peRole').value.trim();
+const notes=document.getElementById('peNotes').value.trim();
+const deptWrap=document.getElementById('peDeptWrap');
+if(!name){toast('لا يمكن ترك الاسم فارغاً');return;}
+if(!role){toast('اكتب المسمى الوظيفي');return;}
+const oldDept=p.dept;
+p.name=name.slice(0,40);
+p.role=role.slice(0,60);
+p.notes=notes.slice(0,300);
+if(deptWrap.style.display!=='none')p.dept=document.getElementById('peDept').value;
+saveState();
+rebuildOffice();
+renderTeam();
+if(document.getElementById('allOverlay').classList.contains('open'))renderAllTasks();
+closeOverlay('personEditOverlay');
+showPersonById(p.id);
+toast(oldDept!==p.dept?('تم الحفظ ونقل '+p.name+' إلى '+p.dept):('تم تحديث بيانات '+p.name));
+};
+const STATUS_ORDER=['pending','progress','done'];
+function newTaskId(){
+return 't'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+}
+function findTask(taskId){
+for(const person of state.people){
+const idx=person.tasks.findIndex(t=>t.id===taskId);
+if(idx>=0)return {p:person,i:idx,t:person.tasks[idx]};
+}
+return null;
+}
+function refreshTaskViews(ownerId){
+rebuildOffice();
+renderTeam();
+refreshAlertBadge();
+if(document.getElementById('allOverlay').classList.contains('open'))renderAllTasks();
+if(panel.classList.contains('open')){
+const target=state.people.find(p=>p.id===currentPersonId)||state.people.find(p=>p.id===ownerId);
+if(target)showPersonById(target.id);
+else panel.classList.remove('open');
+}
+}
+function cycleTaskStatus(taskId){
+const found=findTask(taskId);
+if(!found)return;
+const next=STATUS_ORDER[(STATUS_ORDER.indexOf(found.t.status)+1)%STATUS_ORDER.length];
+found.t.status=next;
+saveState();
+refreshTaskViews(found.p.id);
+toast('أصبحت حالة «'+found.t.title+'»: '+statusNames[next]);
+}
+let editingTaskId=null;
+let editorStatus='pending';
+function setEditorStatus(value){
+editorStatus=STATUS_ORDER.includes(value)?value:'pending';
+document.querySelectorAll('#taskStatus button').forEach(btn=>{
+btn.classList.toggle('on',btn.dataset.status===editorStatus);
+});
+}
+function openTaskEditor(taskId,ownerId){
+editingTaskId=taskId||null;
+const found=taskId?findTask(taskId):null;
+const task=found?found.t:null;
+document.getElementById('taskModalTitle').textContent=task?'✏️ تعديل المهمة':'＋ مهمة جديدة';
+document.getElementById('taskTitle').value=task?task.title:'';
+document.getElementById('taskNote').value=task?task.note:'';
+document.getElementById('taskDue').value=task&&task.due?task.due:'';
+const ownerSelect=document.getElementById('taskOwner');
+ownerSelect.innerHTML=state.people.map(p=>
+`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.dept===OVERSEER_DEPT?'كل الإدارات':p.dept)}</option>`
+).join('');
+const defaultOwner=found?found.p.id:(state.people.find(p=>p.id===ownerId)||state.people[0]||{}).id;
+if(defaultOwner)ownerSelect.value=defaultOwner;
+setEditorStatus(task?task.status:'pending');
+document.getElementById('taskDelete').style.display=task?'':'none';
+openOverlay('taskOverlay');
+setTimeout(()=>document.getElementById('taskTitle').focus(),140);
+}
+document.getElementById('taskStatus').addEventListener('click',e=>{
+const btn=e.target.closest('[data-status]');
+if(btn)setEditorStatus(btn.dataset.status);
+});
+document.getElementById('closeTask').onclick=()=>closeOverlay('taskOverlay');
+document.getElementById('taskSave').onclick=()=>{
+const title=document.getElementById('taskTitle').value.trim();
+const note=document.getElementById('taskNote').value.trim();
+const due=(document.getElementById('taskDue').value||'').trim();
+const ownerId=document.getElementById('taskOwner').value;
+const owner=state.people.find(p=>p.id===ownerId);
+if(!title){toast('اكتب عنوان المهمة أولاً');return;}
+if(!owner){toast('اختر المسؤول عن المهمة');return;}
+if(editingTaskId){
+const found=findTask(editingTaskId);
+if(!found){closeOverlay('taskOverlay');return;}
+const updated={...found.t,title:title.slice(0,120),note:note.slice(0,300),due:due,status:editorStatus};
+if(found.p.id!==ownerId){
+found.p.tasks.splice(found.i,1);
+owner.tasks.push(updated);
+}else{
+found.p.tasks[found.i]=updated;
+}
+saveState();
+closeOverlay('taskOverlay');
+editingTaskId=null;
+refreshTaskViews(ownerId);
+toast('تم تحديث المهمة');
+return;
+}
+owner.tasks.push({id:newTaskId(),title:title.slice(0,120),status:editorStatus,dept:'',note:note.slice(0,300),due:due});
+saveState();
+closeOverlay('taskOverlay');
+refreshTaskViews(ownerId);
+toast('أُضيفت مهمة إلى '+owner.name);
+};
+document.getElementById('taskDelete').onclick=()=>{
+if(!editingTaskId)return;
+const id=editingTaskId;
+closeOverlay('taskOverlay');
+askDeleteTask(id);
+};
+function askDeleteTask(taskId){
+const found=findTask(taskId);
+if(!found)return;
+confirmAction({
+title:'حذف مهمة',
+text:'هل تريد بالتأكيد حذف مهمة «'+found.t.title+'» من '+found.p.name+'؟ لا يمكن التراجع عن الحذف.',
+label:'حذف',
+onYes:()=>{
+const again=findTask(taskId);
+if(!again)return;
+again.p.tasks.splice(again.i,1);
+saveState();
+refreshTaskViews(again.p.id);
+toast('تم حذف المهمة');
+}
+});
+}
+document.getElementById('newTaskFromAll').onclick=()=>openTaskEditor(null);
+document.getElementById('allTasksList').addEventListener('click',e=>{
+const cycleBtn=e.target.closest('[data-cycle]');
+if(cycleBtn){cycleTaskStatus(cycleBtn.dataset.cycle);return;}
+const editBtn=e.target.closest('[data-edit]');
+if(editBtn){openTaskEditor(editBtn.dataset.edit);return;}
+const delBtn=e.target.closest('[data-del]');
+if(delBtn){askDeleteTask(delBtn.dataset.del);return;}
+});
+let REMOTE=null;
+const SB_URL='https://aozsuujflngkwlxsfjjw.supabase.co';
+const SB_KEY='sb_publishable_W1yPGF8rMbDsDbYHZTcb_g_vVTB4HdJ';
+function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};}
+function sbGet(path){
+return fetch(SB_URL+'/rest/v1/'+path,{headers:sbHeaders(),cache:'no-store'})
+.then(r=>r.ok?r.json():Promise.reject(new Error('read failed')));
+}
+function sbRpc(fn,args){
+return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbHeaders(),body:JSON.stringify(args||{})})
+.then(function(r){
+if(r.ok)return true;
+return r.text().then(function(t){throw new Error(t||('HTTP '+r.status));});
+});
+}
+function sbReady(){return !!(SB_URL&&SB_KEY);}
+const LIGHT_ICON={green:'🟢',amber:'🟡',red:'🔴'};
+function applyRemote(json){
+REMOTE=json&&typeof json==='object'?json:null;
+if(currentPersonId&&panel.classList.contains('open'))showPersonById(currentPersonId);
+if(document.getElementById('deptOverlay').classList.contains('open')&&currentDeptName)openDept(currentDeptName);
+refreshAlertBadge();
+const od=overdueDepts();
+Object.keys(zoneLamps).forEach(dept=>{zoneLamps[dept].visible=od.has(dept);});
+const listOv=document.getElementById('deptsOverlay');
+if(listOv&&listOv.classList.contains('open')&&typeof renderDeptsList==='function')renderDeptsList();
+}
+function loadRemoteState(){
+fetch('data/state.json?t='+Date.now(),{cache:'no-store'})
+.then(r=>r.ok?r.json():null)
+.then(json=>{applyRemote(json);return sbMerge();})
+.catch(()=>{REMOTE=null;});
+}
+function sbMerge(){
+if(!sbReady())return Promise.resolve(false);
+return Promise.all([
+sbGet('work_items?select=id,title,state,due,next_step,closed_at,departments(name),people(name)&order=id'),
+sbGet('decisions?select=id,title,note,since,answer,answered_at,departments(name)&order=id')
+]).then(function(res){
+const items=res[0], decs=res[1];
+if(!Array.isArray(items)||!items.length)return false;
+if(!REMOTE)REMOTE={};
+REMOTE.work=items.map(function(w){return {
+id:w.id,
+dept:(w.departments&&w.departments.name)||'',
+person:(w.people&&w.people.name)||'',
+title:w.title,
+state:w.state||'',
+due:w.due||'',
+next:w.next_step||'',
+closed:!!w.closed_at};});
+if(Array.isArray(decs))REMOTE.decisions=decs.map(function(d){return {
+id:d.id,
+dept:(d.departments&&d.departments.name)||'',
+title:d.title,
+note:d.note||'',
+since:d.since||'',
+answer:d.answer||''};});
+REMOTE.source='supabase';
+applyRemote(REMOTE);
+return true;
+}).catch(function(){return false;});
+}
+let currentDecisionId=null;
+function findDecision(id){
+const list=(REMOTE&&Array.isArray(REMOTE.decisions))?REMOTE.decisions:[];
+return list.filter(function(d){return d&&d.title;}).find(function(d){return String(d.id||d.title)===String(id);})||null;
+}
+function openDecision(id){
+const d=findDecision(id);
+if(!d){toast('هذا القرار غير موجود في البيانات');return;}
+currentDecisionId=String(d.id||d.title);
+document.getElementById('decisionDept').textContent=d.dept||'';
+document.getElementById('decisionTitle').textContent=d.title||'';
+document.getElementById('decisionNote').textContent=d.note||'';
+document.getElementById('decisionSince').textContent=d.since?'مفتوح منذ '+d.since:'';
+document.getElementById('decisionStatus').textContent='';
+setDecisionButtons(true);
+openOverlay('decisionOverlay');
+}
+function setDecisionButtons(on){
+const box=document.getElementById('decisionActions');
+if(!box)return;
+box.querySelectorAll('button').forEach(function(b){b.disabled=!on;});
+}
+function answerDecision(answer){
+const id=currentDecisionId;
+if(!id)return;
+const st=document.getElementById('decisionStatus');
+st.textContent='جارٍ تسجيل الرد في قاعدة البيانات...';
+setDecisionButtons(false);
+sbRpc('answer_decision',{p_id:id,p_answer:answer,p_note:null})
+.then(function(){
+st.textContent='تم تسجيل ردك: '+answer;
+toast('سُجّل القرار: '+answer);
+return sbMerge();
+})
+.then(function(){setTimeout(function(){closeOverlay('decisionOverlay');},800);})
+.catch(function(){
+st.textContent='تعذر الحفظ في قاعدة البيانات، ولم يُسجّل أي رد.';
+toast('تعذر حفظ القرار');
+setDecisionButtons(true);
+});
+}
+function workDone(id,btn){
+if(!id)return;
+if(btn)btn.disabled=true;
+sbRpc('close_work_item',{p_id:id})
+.then(function(){toast('أُقفل البند في قاعدة البيانات');return sbMerge();})
+.catch(function(){toast('تعذر الحفظ في قاعدة البيانات');})
+.then(function(){if(btn)btn.disabled=false;});
+}
+function workPostpone(id,days,btn){
+if(!id)return;
+if(btn)btn.disabled=true;
+sbRpc('postpone_work_item',{p_id:id,p_days:days})
+.then(function(){toast('أُجّل البند '+days+' أيام');return sbMerge();})
+.catch(function(){toast('تعذر الحفظ في قاعدة البيانات');})
+.then(function(){if(btn)btn.disabled=false;});
+}
+document.addEventListener('click',function(e){
+const t=e.target;
+if(!t||!t.closest)return;
+const dc=t.closest('[data-decision]');
+if(dc){e.preventDefault();openDecision(dc.getAttribute('data-decision'));return;}
+const wd=t.closest('[data-work-done]');
+if(wd){e.preventDefault();workDone(wd.getAttribute('data-work-done'),wd);return;}
+const wp=t.closest('[data-work-postpone]');
+if(wp){e.preventDefault();workPostpone(wp.getAttribute('data-work-postpone'),3,wp);return;}
+const ans=t.closest('[data-answer]');
+if(ans){e.preventDefault();answerDecision(ans.getAttribute('data-answer'));return;}
+});
+function remoteDept(dept){
+if(!REMOTE||!Array.isArray(REMOTE.departments))return null;
+return REMOTE.departments.find(d=>d&&d.name===dept)||null;
+}
+function remoteWork(){
+if(!REMOTE||!Array.isArray(REMOTE.work))return [];
+return REMOTE.work.filter(w=>w&&w.title);
+}
+function workFor(dept){
+return remoteWork().filter(w=>w.dept===dept);
+}
+function workIsOpen(w){
+const st=String(w.state||'');
+return !(st.indexOf('مكتمل')>=0||st.indexOf('منجز')>=0||st.indexOf('مغلق')>=0);
+}
+function deptLight(dept){
+const rd=remoteDept(dept);
+return rd&&rd.light&&LIGHT_ICON[rd.light]?LIGHT_ICON[rd.light]:'';
+}
+function deptRemoteBlocks(dept){
+const rd=remoteDept(dept);
+if(!rd)return '';
+let html='';
+if(rd.light&&LIGHT_ICON[rd.light]){
+html+=`<div class="dept-card">
+<div class="dm">حالة الإدارة</div>
+<div class="dt">${LIGHT_ICON[rd.light]} ${esc(rd.light==='green'?'سليمة':(rd.light==='amber'?'بانتظار إجراء منك':'متعطلة'))}</div>
+${rd.light_note?`<div class="task-note">${esc(rd.light_note)}</div>`:''}
+</div>`;
+}
+if(rd.goal&&rd.goal.text){
+const prog=Math.max(0,Math.min(100,Number(rd.goal.progress)||0));
+html+=`<div class="dept-card">
+<div class="dm">هدف الشهر</div>
+<div class="dt">${esc(rd.goal.text)}</div>
+<div class="goal-wrap">
+<div class="goal-bar"><div class="goal-fill" style="width:${prog}%"></div></div>
+<div class="goal-meta"><span>${prog}%</span><span>نسبة الإنجاز</span></div>
+</div>
+</div>`;
+}
+if(Array.isArray(rd.files)&&rd.files.length){
+html+=`<div class="dept-card">
+<div class="dm">ملفات الإدارة</div>
+${rd.files.filter(f=>f&&f.name&&f.url).map(f=>`<a class="doc-link" href="${esc(f.url)}" target="_blank" rel="noopener">📄 ${esc(f.name)}</a>`).join('')}
+</div>`;
+}
+if(Array.isArray(rd.history)&&rd.history.length){
+html+=`<div class="dept-card">
+<div class="dm">سجل الأعمال السابقة</div>
+${rd.history.filter(h=>h&&h.text).slice(0,8).map(h=>`<div class="hist-row"><b>${esc(h.date||'')}</b> — ${esc(h.text)}</div>`).join('')}
+</div>`;
+}
+return html;
+}
+function ownerRemoteBlocks(){
+if(!REMOTE)return '';
+let html='';
+const morning=REMOTE.morning;
+if(morning&&Array.isArray(morning.items)&&morning.items.length){
+html+=`<div class="dept-card">
+<div class="dm">خطة الصباح${morning.date?' · '+esc(morning.date):''}</div>
+${morning.items.filter(i=>i&&(i.dept||i.did||i.decision)).map(i=>`
+<div class="hist-row" style="margin-bottom:8px">
+<b>${esc(i.dept||'')}</b>${i.did?' — '+esc(i.did):''}${i.decision?'<br>مستني قرارك: '+esc(i.decision):''}
+</div>`).join('')}
+</div>`;
+}
+const openDecs=(Array.isArray(REMOTE.decisions)?REMOTE.decisions:[]).filter(d=>d&&d.title&&!d.answer);
+if(openDecs.length){
+html+=`<div class="dept-card">
+<div class="dm">بانتظار قرارك</div>
+${openDecs.map(d=>`
+<div class="hist-row decision-row" style="margin-bottom:8px;cursor:pointer" data-decision="${esc(d.id||d.title)}">
+<b>${esc(d.dept||'')}</b> — ${esc(d.title)}${d.since?' ('+esc(d.since)+')':''}${d.note?'<br>'+esc(d.note):''}
+<br><span class="task-note">اضغط لفتح القرار والرد عليه</span>
+</div>`).join('')}
+</div>`;
+}
+if(dept===CORE_DEPT)html+=learningBlock();
+const myWork=workFor(dept);
+if(myWork.length){
+html+=`<div class="dept-card">
+<div class="dm">العمل الفعلي في هذه الإدارة</div>
+${myWork.map(w=>`
+<div class="hist-row" style="margin-bottom:10px">
+<b>${esc(w.person||'')}</b> — ${esc(w.title)}<br>
+<span class="task-note">الحالة: ${esc(w.state||'')}${w.due?' · الاستحقاق: '+esc(w.due):''}</span>
+${w.next?`<br><span class="task-note">الخطوة التالية: ${esc(w.next)}</span>`:''}
+${workIsOpen(w)?`<div class="btn-row" style="margin-top:6px">
+<button class="primary-btn" style="flex:1;margin:0" data-work-done="${esc(w.id||'')}">تم</button>
+<button style="width:auto;margin:0" data-work-postpone="${esc(w.id||'')}">أجّل ٣ أيام</button>
+</div>`:''}
+</div>`).join('')}
+</div>`;
+}
+if(Array.isArray(REMOTE.suggestions)&&REMOTE.suggestions.length){
+const list=REMOTE.suggestions.filter(x=>x&&x.text).slice(0,3);
+if(list.length){
+html+=`<div class="section-heading" style="margin-top:6px"><span>اقتراحات السكرتير</span></div>`;
+html+=list.map(x=>`<div class="sugg">
+<div class="st">${esc(x.text)}</div>
+${x.why?`<div class="sw">${esc(x.why)}</div>`:''}
+</div>`).join('');
+}
+}
+return html;
+}
+const ALERTS_READ_KEY='maktabi_alerts_read';
+const ALERTS_SEEN_KEY='maktabi_alerts_seen';
+function readIdSet(key){
+try{return new Set(JSON.parse(localStorage.getItem(key)||'[]'));}catch(e){return new Set();}
+}
+function saveIdSet(key,set){
+try{localStorage.setItem(key,JSON.stringify(Array.from(set)));}catch(e){}
+}
+function todayISO(){
+const d=new Date();
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function buildAlerts(){
+const today=todayISO();
+const out=[];
+state.people.forEach(person=>{
+person.tasks.forEach(task=>{
+if(!task.due||task.status==='done')return;
+if(task.due<today){
+out.push({id:'overdue:'+task.id,level:'red',kind:'مهمة متأخرة',dept:person.dept,person:person.name,
+text:task.title+' — استحقت في '+task.due,action:'فتح المهمة',task:task.id,personId:person.id});
+}else if(task.due===today){
+out.push({id:'today:'+task.id,level:'amber',kind:'مهمة مستحقة اليوم',dept:person.dept,person:person.name,
+text:task.title,action:'فتح المهمة',task:task.id,personId:person.id});
+}
+});
+});
+if(REMOTE&&Array.isArray(REMOTE.decisions)){
+REMOTE.decisions.filter(d=>d&&d.title&&!d.answer).forEach(d=>{
+out.push({id:'decision:'+(d.id||d.title),level:'amber',kind:'قرار ينتظرك',dept:d.dept||'',person:'',
+text:d.title,action:'عرض القرار',personId:'',decisionId:String(d.id||d.title)});
+});
+}
+remoteWork().forEach(w=>{
+if(!workIsOpen(w))return;
+if(!w.due){
+out.push({id:'wnodue:'+(w.id||w.title),level:'amber',kind:'بند بلا ميعاد',dept:w.dept||'',person:w.person||'',
+text:w.title,action:'عرض الإدارة',personId:''});
+}
+if(w.due&&w.due<today){
+out.push({id:'wlate:'+(w.id||w.title),level:'red',kind:'عمل متأخر',dept:w.dept||'',person:w.person||'',
+text:w.title+' — الاستحقاق '+w.due,action:'عرض الإدارة',personId:''});
+}else if(w.due&&w.due===today){
+out.push({id:'wtoday:'+(w.id||w.title),level:'amber',kind:'عمل مستحق اليوم',dept:w.dept||'',person:w.person||'',
+text:w.title,action:'عرض الإدارة',personId:''});
+}
+if(String(w.state||'').indexOf('ينتظر')>=0){
+out.push({id:'wwait:'+(w.id||w.title),level:'amber',kind:'عمل ينتظر قرارك',dept:w.dept||'',person:w.person||'',
+text:w.title,action:'عرض الإدارة',personId:''});
+}
+});
+DEPARTMENTS.forEach(dept=>{
+if(dept==='الإدارة')return;
+const people=state.people.filter(p=>p.dept===dept);
+if(!people.length)return;
+const active=people.some(p=>p.tasks.some(t=>t.status!=='done'))||workFor(dept).some(workIsOpen);
+if(!active){
+out.push({id:'deptidle:'+dept,level:'amber',kind:'إدارة بلا عمل جارٍ',dept:dept,person:'',
+text:'لا توجد مهمة قيد التنفيذ في '+deptLabel(dept),action:'إضافة مهمة',personId:people[0].id});
+}
+const rd=remoteDept(dept);
+if(rd&&rd.goal&&rd.goal.text&&Number(rd.goal.progress)>=0){
+const now=new Date();
+const days=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+const expected=Math.round((now.getDate()/days)*100);
+const progress=Number(rd.goal.progress)||0;
+if(expected-progress>=15){
+out.push({id:'goal:'+dept,level:'amber',kind:'هدف شهري متأخر',dept:dept,person:'',
+text:rd.goal.text+' — الإنجاز '+progress+'% والمتوقع '+expected+'%',action:'عرض الإدارة',personId:''});
+}
+}
+});
+state.people.forEach(person=>{
+if(isOwnerLike(person)||person.dept===OVERSEER_DEPT)return;
+const hasRemote=remoteWork().some(w=>w.person===person.name&&workIsOpen(w));
+if(!person.tasks.length&&!hasRemote){
+out.push({id:'personidle:'+person.id,level:'amber',kind:'موظف بلا مهام',dept:person.dept,person:person.name,
+text:'لا توجد مهام مسجلة له',action:'إسناد مهمة',personId:person.id});
+}
+});
+return out;
+}
+function overdueDepts(){
+const set=new Set();
+buildAlerts().filter(a=>a.level==='red').forEach(a=>{if(a.dept)set.add(a.dept);});
+return set;
+}
+function refreshAlertBadge(){
+const alerts=buildAlerts();
+const read=readIdSet(ALERTS_READ_KEY);
+const unread=alerts.filter(a=>!read.has(a.id));
+const badge=document.getElementById('alertBadge');
+if(badge){
+badge.textContent=String(unread.length);
+badge.style.display=unread.length?'inline-block':'none';
+}
+const seen=readIdSet(ALERTS_SEEN_KEY);
+const fresh=alerts.filter(a=>!seen.has(a.id));
+if(fresh.length){
+alerts.forEach(a=>seen.add(a.id));
+saveIdSet(ALERTS_SEEN_KEY,seen);
+if(window.Notification&&Notification.permission==='granted'){
+try{new Notification('تنبيه من المكتب',{body:fresh[0].kind+': '+fresh[0].text});}catch(e){}
+}
+}
+}
+function renderAlerts(){
+const alerts=buildAlerts();
+const read=readIdSet(ALERTS_READ_KEY);
+const listEl=document.getElementById('alertsList');
+if(!alerts.length){
+listEl.innerHTML='<p style="color:#9ca8bc;font-size:12px">لا توجد تنبيهات حالياً.</p>';
+return;
+}
+listEl.innerHTML=alerts.map(a=>`
+<div class="alert-row ${a.level==='red'?'red':''}">
+<div class="ah">${read.has(a.id)?'':'<span class="unread-dot"></span>'}${esc(a.kind)}</div>
+<div class="am">${esc(a.dept?deptLabel(a.dept):'')}${a.person?' · '+esc(a.person):''}</div>
+<div class="am">${esc(a.text)}</div>
+<div class="aa">
+<button class="mini" data-alert-act="${esc(a.id)}">${esc(a.action)}</button>
+<button class="mini" data-alert-read="${esc(a.id)}">تحديد كمقروء</button>
+</div>
+</div>`).join('');
+listEl.querySelectorAll('[data-alert-read]').forEach(btn=>{
+btn.onclick=()=>{
+const set=readIdSet(ALERTS_READ_KEY);
+set.add(btn.dataset.alertRead);
+saveIdSet(ALERTS_READ_KEY,set);
+renderAlerts();
+refreshAlertBadge();
+};
+});
+listEl.querySelectorAll('[data-alert-act]').forEach(btn=>{
+btn.onclick=()=>{
+const alert=alerts.find(a=>a.id===btn.dataset.alertAct);
+if(!alert)return;
+closeOverlay('alertsOverlay');
+if(alert.task){openTaskEditor(alert.task);return;}
+if(alert.kind==='قرار ينتظرك'){
+if(alert.decisionId){openDecision(alert.decisionId);return;}
+const owner=state.people.find(p=>isOwnerLike(p));
+if(owner){showPersonById(owner.id);return;}
+}
+if(alert.personId){
+if(alert.kind==='إضافة مهمة'||alert.kind==='إسناد مهمة'){openTaskEditor(null,alert.personId);return;}
+showPersonById(alert.personId);
+return;
+}
+if(alert.dept){openDept(alert.dept);}
+};
+});
+}
+document.getElementById('closeDecision').onclick=()=>closeOverlay('decisionOverlay');
+document.getElementById('openAlerts').onclick=()=>{
+if(window.Notification&&Notification.permission==='default'){
+try{Notification.requestPermission();}catch(e){}
+}
+renderAlerts();
+openOverlay('alertsOverlay');
+refreshAlertBadge();
+};
+document.getElementById('closeAlerts').onclick=()=>closeOverlay('alertsOverlay');
+document.getElementById('markAllRead').onclick=()=>{
+const set=readIdSet(ALERTS_READ_KEY);
+buildAlerts().forEach(a=>set.add(a.id));
+saveIdSet(ALERTS_READ_KEY,set);
+renderAlerts();
+refreshAlertBadge();
+};
+document.getElementById('askNotify').onclick=()=>{
+if(!window.Notification){toast('المتصفح لا يدعم الإشعارات');return;}
+Notification.requestPermission().then(p=>{
+toast(p==='granted'?'تم تشغيل إشعارات المتصفح أثناء فتح الصفحة':'لم يتم السماح بالإشعارات، وسيظهر العدّاد داخل التطبيق فقط');
+});
+};
+document.getElementById('resetView').onclick=()=>{fitCamera();toast('أُعيد ضبط زاوية عرض المكتب');};
+document.getElementById('toggleNames').onclick=()=>{
+showAllNames=!showAllNames;
+applyLabelVisibility();
+toast(showAllNames?'كل الأسماء ظاهرة':'أسماء الفريق مخفية، ويظهر اسم المدير فقط');
+};
+document.getElementById('reloadApp').onclick=()=>{
+const url=location.pathname+'?r='+Date.now();
+location.replace(url);
+};
+rebuildOffice();
+renderTeam();
+fillDeptSelects();
+markSaved(true);
+loadRemoteState();
+refreshAlertBadge();
+if(window.__seedAdded>0){
+toast('أُضيفت '+window.__seedAdded+' إدارات جديدة إلى مكتبك: الصحة، البيت، العلاقات، الفلوس الشخصية');
+}
+document.getElementById('loading').classList.add('hidden');
+</script>
+</body>
+</html>
