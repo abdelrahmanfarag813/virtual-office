@@ -527,6 +527,7 @@ footer {font-size:10px}
 <button class="hire-btn" id="openHire">＋ تعيين</button>
 <button class="all-tasks" id="openAll">☷ المهام</button>
 <button class="all-tasks" id="openDepts">🏢 الإدارات</button>
+<button class="all-tasks" id="authBtn">🔑 دخول المالك</button>
 <button class="all-tasks" id="openAlerts">🔔<span class="badge" id="alertBadge">0</span></button>
 </div>
 </header>
@@ -761,6 +762,7 @@ footer {font-size:10px}
 </script>
 <script type="module">
 import * as THREE from 'three';
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const SEED_TABLE = [
 {dept:'الإدارة', people:[
@@ -2408,19 +2410,18 @@ if(delBtn){askDeleteTask(delBtn.dataset.del);return;}
 let REMOTE=null;
 const SB_URL='https://aozsuujflngkwlxsfjjw.supabase.co';
 const SB_KEY='sb_publishable_W1yPGF8rMbDsDbYHZTcb_g_vVTB4HdJ';
-function sbHeaders(){return {'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json'};}
-function sbGet(path){
-return fetch(SB_URL+'/rest/v1/'+path,{headers:sbHeaders(),cache:'no-store'})
-.then(r=>r.ok?r.json():Promise.reject(new Error('read failed')));
+const sb=createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+let OWNER_SESSION=null;
+function sbSession(){
+return sb.auth.getSession().then(function(res){return (res&&res.data&&res.data.session)||null;}).catch(function(){return null;});
 }
 function sbRpc(fn,args){
-return fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:sbHeaders(),body:JSON.stringify(args||{})})
-.then(function(r){
-if(r.ok)return true;
-return r.text().then(function(t){throw new Error(t||('HTTP '+r.status));});
+return sb.rpc(fn,args||{}).then(function(res){
+if(res.error)throw new Error(res.error.message||'rpc failed');
+return true;
 });
 }
-function sbReady(){return !!(SB_URL&&SB_KEY);}
+function sbReady(){return true;}
 const LIGHT_ICON={green:'🟢',amber:'🟡',red:'🔴'};
 function applyRemote(json){
 REMOTE=json&&typeof json==='object'?json:null;
@@ -2432,19 +2433,49 @@ Object.keys(zoneLamps).forEach(dept=>{zoneLamps[dept].visible=od.has(dept);});
 const listOv=document.getElementById('deptsOverlay');
 if(listOv&&listOv.classList.contains('open')&&typeof renderDeptsList==='function')renderDeptsList();
 }
-function loadRemoteState(){
-fetch('data/state.json?t='+Date.now(),{cache:'no-store'})
-.then(r=>r.ok?r.json():null)
-.then(json=>{applyRemote(json);return sbMerge();})
-.catch(()=>{REMOTE=null;});
+function renderAuthChip(){
+const chip=document.getElementById('authBtn');
+const note=document.querySelector('header small');
+if(OWNER_SESSION){
+const mail=(OWNER_SESSION.user&&OWNER_SESSION.user.email)||'';
+chip.textContent='🔓 خروج ('+(mail.split('@')[0]||'المالك')+')';
+note.textContent='مسجل الدخول كمالك · بياناتك الحقيقية';
+}else{
+chip.textContent='🔑 دخول المالك';
+note.textContent='نسخة تجريبية · البيانات المعروضة وهمية';
 }
+}
+function loadDemoState(){
+return fetch('data/state.json?t='+Date.now(),{cache:'no-store'})
+.then(r=>r.ok?r.json():null)
+.then(function(json){applyRemote(json);return false;})
+.catch(function(){REMOTE=null;return false;});
+}
+function loadRemoteState(){
+return sbSession().then(function(session){
+OWNER_SESSION=session;
+renderAuthChip();
+if(!session)return loadDemoState();
+return sbMerge().then(function(ok){return ok?true:loadDemoState();});
+}).catch(function(){return loadDemoState();});
+}
+document.getElementById('authBtn').onclick=function(){
+if(OWNER_SESSION){
+sb.auth.signOut().then(function(){OWNER_SESSION=null;renderAuthChip();loadRemoteState();toast('تم تسجيل الخروج، وتُعرض الآن البيانات التجريبية');});
+return;
+}
+sb.auth.signInWithOAuth({provider:'github',options:{redirectTo:location.origin+location.pathname}}).then(function(res){
+if(res&&res.error)toast('تعذر بدء تسجيل الدخول بجيت هاب');
+});
+};
 function sbMerge(){
-if(!sbReady())return Promise.resolve(false);
+if(!OWNER_SESSION)return Promise.resolve(false);
 return Promise.all([
-sbGet('work_items?select=id,title,state,due,next_step,closed_at,departments(name),people(name)&order=id'),
-sbGet('decisions?select=id,title,note,since,answer,answered_at,departments(name)&order=id')
+sb.from('work_items').select('id,title,state,due,next_step,closed_at,departments(name),people(name)').order('id'),
+sb.from('decisions').select('id,title,note,since,answer,answered_at,departments(name)').order('id')
 ]).then(function(res){
-const items=res[0], decs=res[1];
+if(res[0].error||res[1].error)throw new Error('read failed');
+const items=res[0].data, decs=res[1].data;
 if(!Array.isArray(items)||!items.length)return false;
 if(!REMOTE)REMOTE={};
 REMOTE.work=items.map(function(w){return {
