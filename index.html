@@ -758,6 +758,11 @@ color:#241a08;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 <button style="width:auto;margin:0" data-answer="أرفض">أرفض</button>
 <button style="width:auto;margin:0" data-answer="مؤجل">أجّل</button>
 </div>
+<div class="field" style="margin-top:14px">
+<div style="font-size:12px;color:#9ca8bc;margin-bottom:6px">أو اكتب ردك بكلماتك</div>
+<textarea id="decisionReply" rows="3" placeholder="اكتب ردك هنا" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#293247;color:#f4f1eb;font-family:inherit;font-size:13px;resize:vertical"></textarea>
+<button id="saveReply" style="margin-top:8px;width:100%;padding:11px;border-radius:12px;border:0;background:#69d6a1;color:#10251b;font-weight:700;font-size:13px;cursor:pointer">احفظ الرد</button>
+</div>
 <div class="task-note" id="decisionStatus" style="margin-top:8px"></div>
 </div>
 </div>
@@ -2540,7 +2545,10 @@ document.getElementById('decisionDept').textContent=d.dept||'';
 document.getElementById('decisionTitle').textContent=d.title||'';
 document.getElementById('decisionNote').textContent=d.note||'';
 document.getElementById('decisionSince').textContent=d.since?'مفتوح منذ '+d.since:'';
-document.getElementById('decisionStatus').textContent='';
+const stEl=document.getElementById('decisionStatus');
+stEl.textContent=d.answer?('ردك السابق: '+d.answer):'';
+const replyBox=document.getElementById('decisionReply');
+if(replyBox)replyBox.value='';
 setDecisionButtons(true);
 openOverlay('decisionOverlay');
 }
@@ -2567,6 +2575,30 @@ st.textContent='تعذر الحفظ في قاعدة البيانات، ولم ي
 toast('تعذر حفظ القرار');
 setDecisionButtons(true);
 });
+}
+function replyDecision(){
+const id=currentDecisionId;
+if(!id)return;
+const box=document.getElementById('decisionReply');
+const text=((box&&box.value)||'').trim();
+const st=document.getElementById('decisionStatus');
+if(!text){st.textContent='اكتب ردك الأول.';return;}
+const btn=document.getElementById('saveReply');
+if(btn)btn.disabled=true;
+st.textContent='جارٍ حفظ ردك...';
+sbRpc('reply_decision',{p_id:id,p_text:text})
+.then(function(){
+st.textContent='تم حفظ ردك.';
+toast('تم حفظ ردك');
+if(box)box.value='';
+return sbMerge();
+})
+.then(function(){setTimeout(function(){closeOverlay('decisionOverlay');},900);})
+.catch(function(){
+st.textContent='تعذر حفظ الرد، ولم يُحفظ أي شيء.';
+toast('تعذر حفظ الرد');
+})
+.then(function(){if(btn)btn.disabled=false;});
 }
 function workDone(id,btn){
 if(!id)return;
@@ -2858,6 +2890,7 @@ if(alert.dept){openDept(alert.dept);}
 });
 }
 document.getElementById('closeDecision').onclick=()=>closeOverlay('decisionOverlay');
+document.getElementById('saveReply').onclick=replyDecision;
 document.getElementById('openAlerts').onclick=()=>{
 if(window.Notification&&Notification.permission==='default'){
 try{Notification.requestPermission();}catch(e){}
