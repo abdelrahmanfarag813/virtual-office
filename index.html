@@ -1077,10 +1077,13 @@ return state.people.flatMap(p=>p.tasks.map(t=>({...t,person:p.name,role:p.role,d
 }
 function counts() {
 const tasks=allTasks();
+const rw=remoteWork();
+const rOpen=rw.filter(w=>workIsOpen(w)).length;
+const rClosed=rw.filter(w=>!workIsOpen(w)).length;
 return {
-total:tasks.length,
-done:tasks.filter(t=>t.status==='done').length,
-progress:tasks.filter(t=>t.status==='progress').length,
+total:tasks.length+rw.length,
+done:tasks.filter(t=>t.status==='done').length+rClosed,
+progress:tasks.filter(t=>t.status==='progress').length+rOpen,
 pending:tasks.filter(t=>t.status==='pending').length
 };
 }
@@ -1253,7 +1256,22 @@ document.getElementById('summary').innerHTML=`
 const tasks=allTasks().filter(t=>
 currentFilter==='all'||t.status===currentFilter
 );
-list.innerHTML=tasks.map(t=>`
+const remoteRows=remoteWork().filter(function(w){
+if(currentFilter==='all')return true;
+if(currentFilter==='done')return !workIsOpen(w);
+return workIsOpen(w);
+}).map(function(w){
+return `<div class="all-task-item">
+<div class="who">${esc(w.person||'')}${w.dept?' · '+esc(w.dept):''}</div>
+<strong>${esc(w.title)}</strong>
+<div class="task-note">${esc(w.state||'')}${w.next?' — '+esc(w.next):''}${w.due?' — الاستحقاق '+esc(w.due):''}</div>
+${workIsOpen(w)?`<div class="task-actions">
+<button class="mini" data-done="${esc(w.id)}">✓ خلص</button>
+<button class="mini" data-postpone="${esc(w.id)}">⏳ أجّل ٣ أيام</button>
+</div>`:''}
+</div>`;
+}).join('');
+list.innerHTML=(remoteRows+tasks.map(t=>`
 <div class="all-task-item">
 <div class="who">${esc(t.person)} · ${esc(t.role)}</div>
 <strong>${esc(t.title)}</strong>
@@ -1268,7 +1286,7 @@ ${statusIcons[t.status]} ${statusNames[t.status]}
 <button class="mini" data-del="${esc(t.id)}">🗑 حذف</button>
 </div>
 </div>
-`).join('') || '<p style="color:#9ca8bc;text-align:center">لا توجد مهام. استخدم «＋ مهمة جديدة» في الأعلى.</p>';
+`).join('')) || '<p style="color:#9ca8bc;text-align:center">لا توجد مهام.</p>';
 }
 document.getElementById('openAll').onclick=()=>{
 currentFilter='all';
@@ -2438,6 +2456,10 @@ const editBtn=e.target.closest('[data-edit]');
 if(editBtn){openTaskEditor(editBtn.dataset.edit);return;}
 const delBtn=e.target.closest('[data-del]');
 if(delBtn){askDeleteTask(delBtn.dataset.del);return;}
+const doneBtn=e.target.closest('[data-done]');
+if(doneBtn){workDone(doneBtn.dataset.done,doneBtn);return;}
+const postBtn=e.target.closest('[data-postpone]');
+if(postBtn){workPostpone(postBtn.dataset.postpone,3,postBtn);return;}
 });
 let REMOTE=null;
 const SB_URL='https://aozsuujflngkwlxsfjjw.supabase.co';
